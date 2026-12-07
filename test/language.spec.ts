@@ -167,6 +167,14 @@ const languageCases: Array<[string, Language[]]> = [
   ['Show.Name.S01E05.Episode.Title.2xUKR.1080p.WEB.H264-GRP', [Language.Ukrainian]],
   ['Show.Name.S01E05.Por.Favor.1080p.WEB.H264-GRP', [Language.English]],
   ['Show.Name.S01E05.French.1080p.WEB.H264-GRP', [Language.French]],
+  // Service and disc tags between the language and the resolution
+  ['Show.Name.S01E05.Episode.Title.German.AMZN.1080p.WEB.H264-GRP', [Language.German]],
+  ['Show.Name.S01E05.Episode.Title.German.BluRay.1080p.x264-GRP', [Language.German]],
+  ['Show.Name.S01E05.Episode.Title.GERMAN.REMUX.x264-GRP', [Language.German]],
+  ['Show.Name.S01E05.Episode.Title.French.NF.WEB-DL.1080p-GRP', [Language.French]],
+  // Words ending in rip aren't rips
+  ['Show.Name.S01E05.Trip.to.the.Chinese.Restaurant.1080p.WEB.H264-GRP', [Language.English]],
+  ['Show.Name.S01E05.Grip.Italian.Bob.1080p.WEB.H264-GRP', [Language.English]],
   ['Series.Title.1x04.ITA.WEBMux.x264-NovaRip', [Language.Italian]],
   ['Series - S03E10 - Episode #3.10 - rus 720p WEBDL (LostFilm)', [Language.Russian]],
   ['Tokyo Ghoul: RE S2 - Episode 4 VOSTFR (1080p)', [Language.French]],

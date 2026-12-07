@@ -166,8 +166,9 @@ const seasonEpisodeTokenExp = /^(?:s\d{1,4}(?:e\d{1,4})*|\d{1,2}x\d{1,3}|e\d{1,4
 const germanMultiLanguageExp = /\bML\b/i;
 // Tags the title parser doesn't end a title at, some are words too (Web, Dubbed). Ending an
 // episode title early only means a language word after it counts, as it would without a title.
+// Rips and SD/HD tags list their sources, Road.Trip or The.Strip are episode titles.
 const looseReleaseTagExp =
-  /[-_. ([](?:WEB(?:[-_. ]?DL|Mux)?|[a-z]+(?:SD|HD|Rip)|Dub(?:bed)?|Sub(?:bed|s)?|Synced|Audio|E?AC3D?|DDP?\d*|DTS|AAC)(?=[-_. )\]]|$)/i;
+  /[-_. ([](?:WEB(?:[-_. ]?DL|Mux)?|(?:WEB|HD|BD|UHDBD|BR|DVD|HDTV|TV|SAT|DVB|DTV|DS|VHS|CAM|HDTS|TS|PPV)[-_. ]?Rip|(?:Amazon|iTunes|Netflix|Maxdome|Disney|HBOMax|Web)U?[HS]D|M?Blu[-_. ]?Ray|(?:BD|UHD)?Remux|UHD|AMZN|NF|DSNP|DSNY|ATVP|HMAX|PCOK|PMTP|HULU|Dub(?:bed)?|Sub(?:bed|s)?|Synced|Audio|E?AC3D?|DDP?\d*|DTS|AAC)(?=[-_. )\]]|$)/i;
 
 interface Token {
   text: string;
