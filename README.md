@@ -11,7 +11,7 @@ Radarr's movie parsing.
 npm install @ctrl/video-filename-parser
 ```
 
-The package is ESM-only and requires Node.js 20 or newer.
+The package is ESM-only and requires Node.js 22 or newer.
 
 ## Usage
 
