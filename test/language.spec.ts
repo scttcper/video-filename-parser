@@ -43,6 +43,12 @@ const languageCases: Array<[string, Language[]]> = [
   ['Castle.2009.S01E14.HDTV.XviD.ENG.HUN-LOL', [Language.English, Language.Hungarian]],
   ['Castle.2009.S01E14.HDTV.XviD.HUN-LOL', [Language.Hungarian]],
   ['Castle.2009.S01E14.HDTV.XviD.CZ-LOL', [Language.Czech]],
+  [
+    'Example.Title.1999.ENG.CZE.THA.2160p.BluRay.x265-GRP',
+    [Language.English, Language.Czech, Language.Thai],
+  ],
+  ['Example.Title.1999.CES.1080p.WEB-DL-GRP', [Language.Czech]],
+  ['Tha.Cartoon.2026.1080p.WEB-DL-GRP', [Language.English]],
   ['Peter.Rabbit.2.The.Runaway.2021.LATViAN.2160p.UHD.BLURAY.x265-UNDERDOG', [Language.Latvian]],
   [
     'Peter.Rabbit.2.The.Runaway.2021.LiTHUANiAN.2160p.UHD.BLURAY.x265-UNDERDOG',
