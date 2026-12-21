@@ -464,3 +464,18 @@ for (const [name, title, seasons, episodeNumbers] of tvEpisodeCases) {
     expect(filenameParse(name, true)).toMatchObject({ title, seasons, episodeNumbers });
   });
 }
+
+it('keeps the title and year of a tv name without a season or episode', () => {
+  const parsed = filenameParse('Show Name (2020) 1080p WEB-DL DD5.1 H.264-GRP', true);
+  expect(parsed).toMatchObject({ title: 'Show Name', year: '2020' });
+  expect(parsed).not.toHaveProperty('isTv');
+});
+
+for (const name of [
+  'Show.S06E11.REPACK2.1080p.WEB.H264-GRP',
+  '[SubsPlease] Show Name - 07v2 (1080p) [ABCD1234].mkv',
+]) {
+  it(`does not read the revision as the episode title of "${name}"`, () => {
+    expect(filenameParse(name, true)).not.toHaveProperty('remainder');
+  });
+}
