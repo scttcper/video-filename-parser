@@ -26,6 +26,8 @@ const cases: Array<[string, ReturnType<typeof parseVideoCodec>['codec']]> = [
   ['Codec variants HEVC x265', VideoCodec.X265],
   ['Codec variants X-vid DivX', VideoCodec.XVID],
   ['Codec variants DVDR', VideoCodec.DVDR],
+  ['Movie.2020.720p.AAC2.0.X.264-GRP', VideoCodec.X264],
+  ['Movie.2020.1080p.BluRay.x.265-GRP', VideoCodec.X265],
   ['Codec precedence x264 before H264', VideoCodec.H264],
   ['Codec precedence x265 before H265', VideoCodec.H265],
   ['Movie.Title.2024.1080p.WEB-DL.DDP5.1.AV1-GROUP', VideoCodec.AV1],

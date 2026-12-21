@@ -3,6 +3,13 @@ import { expect, it } from 'vitest';
 import { parseGroup } from '../src/index.js';
 
 const cases: Array<[string, string | null]> = [
+  ['Movie.2021.1080p.BluRay.VC-1-GRP', 'GRP'],
+  ['Movie.2021.1080p.BluRay.MPEG-2.DD.5.1-GRP', 'GRP'],
+  ['Movie.2021.1080p.BluRay.DTS-HDMA5.1-GRP', 'GRP'],
+  ['Movie.2021.1080p.WEB-DL.E-AC-3.5.1-GRP', 'GRP'],
+  ['Movie.2021.1080p.BluRay.Dual-Audio.AAC-GRP', 'GRP'],
+  ['Movie.2020.3D.Half-SBS.1080p-GRP', 'GRP'],
+  ['Movie.2020.3D.H-OU.1080p-GRP', 'GRP'],
   ['Whats.Eating.Gilbert.Grape.1993.720p.BluRay.x264-SiNNERS.mkv', 'SiNNERS'],
   ['Up.REPACK.720p.Bluray.x264-CBGB', 'CBGB'],
   ['Avengers Infinity War 2018 NEW PROPER 720p HD-CAM X264 HQ-LPG', 'LPG'],
