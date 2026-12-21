@@ -103,5 +103,6 @@ export function filenameParse(name: string, isTv = false): ParsedFilename {
     }
   }
 
-  return removeEmpty(result);
+  // No season or episode found, the plain title and year are still useful
+  return removeEmpty({ ...result, title: titleAndYear.title, year: titleAndYear.year });
 }
