@@ -63,6 +63,36 @@ const audioCodecCases: Array<[string, ReturnType<typeof parseAudioCodec>]> = [
   ['Movie.Title.2024.1080p.WEB-DL.AC-3.H264-GROUP', { codec: AudioCodec.DOLBY, source: 'AC-3' }],
 ];
 
+// Channels glued to the codec and dotted spellings
+const audioCodecTagCases: Array<[string, AudioCodec | undefined]> = [
+  ['TrueHD7.1', AudioCodec.TRUEHD],
+  ['FLAC2.0', AudioCodec.FLAC],
+  ['Opus5.1', AudioCodec.OPUS],
+  ['LPCM2.0', AudioCodec.LPCM],
+  ['PCM2.0', AudioCodec.PCM],
+  ['AC35.1', AudioCodec.DOLBY],
+  ['EAC35.1', AudioCodec.EAC3],
+  ['DDPA5.1', AudioCodec.EAC3],
+  ['DD+.5.1', AudioCodec.EAC3],
+  ['Dolby.Digital.Plus.5.1', AudioCodec.EAC3],
+  ['DTS5.1', AudioCodec.DTS],
+  ['DTS.x264', AudioCodec.DTS],
+  ['DTS X264', AudioCodec.DTS],
+  ['DTS-X7.1', AudioCodec.DTSHD],
+  ['DTS-HD5.1', AudioCodec.DTSHD],
+  ['DTS-HDMA5.1', AudioCodec.DTSHD],
+  ['DTS.HD.MA.5.1', AudioCodec.DTSHD],
+  // Dolby Vision is video
+  ['Dolby.Vision', undefined],
+  ['Dolby.Vision.AAC2.0', AudioCodec.AAC],
+];
+
+for (const [tag, codec] of audioCodecTagCases) {
+  it(`parse audio codec from tag "${tag}"`, () => {
+    expect(parseAudioCodec(`Movie.Title.2024.1080p.BluRay.${tag}-GROUP`).codec).toBe(codec);
+  });
+}
+
 for (const [title, result] of audioCodecCases) {
   it(`parse audio codec from "${title}"`, () => {
     expect(parseAudioCodec(title)).toEqual(result);

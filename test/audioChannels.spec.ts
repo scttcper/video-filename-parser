@@ -30,6 +30,7 @@ const audioChannelCases: Array<[string, ReturnType<typeof parseAudioChannels>]> 
   ['Movie.Title.Audio.stereo', { channels: Channels.STEREO, source: 'stereo' }],
   ['Movie.Title.AAC.1.0.mono', { channels: Channels.MONO, source: '1.0' }],
   ['Movie.Title.Audio.mono', { channels: Channels.MONO, source: 'mono' }],
+  ['Movie.Title.DTS.7.1ch', { channels: Channels.SEVEN, source: '7.1ch' }],
   ['Movie.Title.Audio.monolith', {}],
   ['Movie.Title.Audio.stereoscopic', {}],
 ];

@@ -6,7 +6,7 @@ export enum Channels {
 }
 
 const channelPatterns: ReadonlyArray<{ channels: Channels; regex: RegExp }> = [
-  { channels: Channels.SEVEN, regex: /(?<!\d)7[\W_][01]\b/i },
+  { channels: Channels.SEVEN, regex: /(?<!\d)7[\W_][01](?:ch)?\b/i },
   {
     channels: Channels.SIX,
     regex: /(?<!\d)((6[\W]0(?:ch)?)(?=[^\d]|$)|(5[\W][01](?:ch)?)(?=[^\d]|$)|5ch|6ch)\b/i,

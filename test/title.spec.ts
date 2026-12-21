@@ -333,3 +333,10 @@ it('parses long bracket-heavy names quickly', () => {
     expect(performance.now() - start).toBeLessThan(500);
   }
 });
+
+it('ends a title without a year at Dolby Vision', () => {
+  expect(parseTitleAndYear('Some.Movie.Dolby.Vision.AAC2.0-GRP')).toEqual({
+    title: 'Some Movie',
+    year: null,
+  });
+});

@@ -27,7 +27,7 @@ export const sceneReleaseTagExp: RegExp =
 // the name (Boys.Dont.Cry-WS-DVDRiP-SPHiSO) and the group parser needs them. No DL, it would split
 // a dotted WEB.DL and leave WEB in the title.
 const releaseTagExp =
-  /[._ ](?:DUBBED|WS|FS|UNCUT|UNRATED|STV|LD|XXX|DOC|DOCU|DOKU|READNFO|[A-Za-z]{2,7}SUB(?:S|BED)?)(?=[-_. ]|$)/;
+  /[._ ](?:DUBBED|WS|FS|UNCUT|UNRATED|STV|LD|XXX|D(?:olby|OLBY)[._ ]V(?:ision|ISION)|DOC|DOCU|DOKU|READNFO|[A-Za-z]{2,7}SUB(?:S|BED)?)(?=[-_. ]|$)/;
 // Also a title word, only a tag once the name has lower case: THE.DARJEELING.LIMITED.1080p
 const limitedTagExp = /[._ ]LIMITED(?=[-_. ]|$)/g;
 // Sources aren't title words, so any case. Gota.Kanal.3.Bakom.Kulisserna.SWEDiSH.PDTV.XViD. A
