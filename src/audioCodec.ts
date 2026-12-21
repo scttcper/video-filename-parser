@@ -14,6 +14,14 @@ export enum AudioCodec {
   LPCM = 'LPCM',
 }
 
+// Channels are often glued to the codec: FLAC2.0, TrueHD7.1, AAC2ch. A lookahead, so they stay out of
+// the matched source.
+const channelsAhead = String.raw`(?=(?:\d(?:[.\s]?\d)?)?(?:ch)?\b)`;
+
+function withChannels(pattern: string): RegExp {
+  return new RegExp(String.raw`\b(?:${pattern})${channelsAhead}`, 'i');
+}
+
 interface AudioCodecPattern {
   name: string;
   codec: AudioCodec;
@@ -25,23 +33,35 @@ const audioCodecPatterns: readonly AudioCodecPattern[] = [
   {
     name: 'eac3',
     codec: AudioCodec.EAC3,
-    regex: /\b(?:E-?AC-?3|DDP(?:\d(?:[.\s-]?\d)?)?|DD\+)\b/i,
+    // DDPA is DDP with Atmos. No word boundary after DD+, the plus already is one: DD+.5.1
+    regex: new RegExp(
+      String.raw`\b(?:E-?AC-?3${channelsAhead}|DDPA?(?:\d(?:[.\s-]?\d)?)?\b|DD\+|Dolby[-_. ]?Digital[-_. ]?Plus\b)`,
+      'i',
+    ),
   },
-  { name: 'truehd', codec: AudioCodec.TRUEHD, regex: /\bTrue-?HD\b/i },
+  { name: 'truehd', codec: AudioCodec.TRUEHD, regex: withChannels('True-?HD') },
   {
     name: 'dolby',
     codec: AudioCodec.DOLBY,
-    regex: /\b(?:Dolby-?Digital|Dolby|DD(?:\d(?:[.\s-]?\d)?)?|AC-?3D?)\b/i,
+    // Dolby Vision is video
+    regex: new RegExp(
+      String.raw`\b(?:Dolby-?Digital\b|Dolby\b(?![-_. ]?Vision)|DD(?:\d(?:[.\s-]?\d)?)?\b|AC-?3D?${channelsAhead})`,
+      'i',
+    ),
   },
-  { name: 'dts-hd', codec: AudioCodec.DTSHD, regex: /\b(?:DTS-?HD|DTS-?MA|DTS[-.: ]?X)\b/i },
-  { name: 'dts', codec: AudioCodec.DTS, regex: /\bDTS\b/i },
-  { name: 'aac', codec: AudioCodec.AAC, regex: /\bAAC(?=(?:\d(?:[.\s]?\d)?)?(?:ch)?\b)/i },
-  { name: 'flac', codec: AudioCodec.FLAC, regex: /\bFLAC\b/i },
+  {
+    name: 'dts-hd',
+    codec: AudioCodec.DTSHD,
+    regex: withChannels(String.raw`DTS[-. ]?HD(?:MA|HRA?)?|DTS-?MA|DTS[-.: ]?X`),
+  },
+  { name: 'dts', codec: AudioCodec.DTS, regex: withChannels('DTS') },
+  { name: 'aac', codec: AudioCodec.AAC, regex: withChannels('AAC') },
+  { name: 'flac', codec: AudioCodec.FLAC, regex: withChannels('FLAC') },
   { name: 'mp3', codec: AudioCodec.MP3, regex: /\b(?:LAME(?:\d)+-?(?:\d)+|mp3)\b/i },
   { name: 'mp2', codec: AudioCodec.MP2, regex: /\bmp2\b/i },
-  { name: 'lpcm', codec: AudioCodec.LPCM, regex: /\bLPCM\b/i },
-  { name: 'pcm', codec: AudioCodec.PCM, regex: /\bPCM\b/i },
-  { name: 'opus', codec: AudioCodec.OPUS, regex: /\bOpus\b/i },
+  { name: 'lpcm', codec: AudioCodec.LPCM, regex: withChannels('LPCM') },
+  { name: 'pcm', codec: AudioCodec.PCM, regex: withChannels('PCM') },
+  { name: 'opus', codec: AudioCodec.OPUS, regex: withChannels('Opus') },
   { name: 'vorbis', codec: AudioCodec.VORBIS, regex: /\bVorbis\b/i },
 ];
 
