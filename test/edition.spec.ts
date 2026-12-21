@@ -3,6 +3,12 @@ import { expect, it } from 'vitest';
 import { type Edition, parseEdition } from '../src/index.js';
 
 const cases: Array<[string, Partial<Edition>]> = [
+  ['Movie.2020.3D.Half-SBS.1080p-GRP', { threeD: true, hsbs: true }],
+  ['Movie.2020.3D.H-SBS.1080p-GRP', { threeD: true, hsbs: true }],
+  ['Movie.2020.3D.SBS.1080p-GRP', { threeD: true, sbs: true }],
+  ['Movie.2020.3D.Half-OU.1080p-GRP', { threeD: true, hou: true }],
+  ['Movie.2020.Collectors.Edition.1080p-GRP', { extended: true }],
+  ['Movie.2020.Remaster.1080p-GRP', { remastered: true }],
   ['Prometheus 2012 Directors Cut', { directors: true }],
   ['Star Wars Episode IV - A New Hope 1999 (Despecialized).mkv', { fanEdit: true }],
   ['Prometheus.2012.(Special.Edition.Remastered).[Bluray-1080p].mkv', { remastered: true }],

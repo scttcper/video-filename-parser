@@ -6,7 +6,7 @@ import { cleanTorrentSuffixExp, removeWebsitePrefix } from './website.js';
 const cleanReleaseGroupExp =
   /(-(RP|1|NZBGeek|Obfuscated|Obfuscation|Scrambled|sample|Pre|postbot|xpost|Rakuv[a-z0-9]*|WhiteRev|BUYMORE|AsRequested|AlternativeToRequested|GEROV|Z0iDS3N|Chamele0n|4P|4Planet|AlteZachen|RePACKPOST))+$/i;
 // A `-TOKEN` that is release metadata rather than a group, from upstream's ReleaseGroupRegex
-const releaseGroupTokenPattern = String.raw`-(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)(?<!(?:HDTV|SDTV|WEB-(?:DL|Rip)|Blu-Ray|480p|576p|720p|1080p|2160p|DTS-(?:HD|X|MA|ES)|-ES|-EN|-CAT|-ENG|-JAP|-GER|-FRA|-FRE|-ITA|-HDRip|\d{1,2}-bit|[ ._]\d{4}-\d{2}|-\d{2}|tmdb(?:id)?-\d+|tt\d{7,8}|[a-zA-Z]{3}-ENG))`;
+const releaseGroupTokenPattern = String.raw`-(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)(?<!(?:HDTV|SDTV|WEB-(?:DL|Rip)|Blu-Ray|480p|576p|720p|1080p|2160p|DTS-(?:(?:HD(?:MA|HRA?)?|X|MA)\d?|ES)|VC-1|MPEG-2|E-AC|AC-3|(?:Half|\bH)-(?:SBS|OU)|Dual-Audio|-ES|-EN|-CAT|-ENG|-JAP|-GER|-FRA|-FRE|-ITA|-HDRip|\d{1,2}-bit|[ ._]\d{4}-\d{2}|-\d{2}|tmdb(?:id)?-\d+|tt\d{7,8}|[a-zA-Z]{3}-ENG))`;
 const releaseGroupRegexExp = new RegExp(
   String.raw`${releaseGroupTokenPattern}(?:\b|[-._ ]|$)`,
   'i',
