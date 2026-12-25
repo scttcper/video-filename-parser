@@ -2,13 +2,16 @@ import { expect, it } from 'vitest';
 
 import { filenameParse, parseSeason, parseTitleAndYear } from '../src/index.js';
 import { seasonPatterns } from '../src/season/patterns.js';
+import { movieTitleYearPatterns } from '../src/title/patterns.js';
 
 // Release names are untrusted input, so no name may make a regex backtrack for seconds.
 
+// CPU time, a busy machine makes wall-clock time several times longer
 function measure(run: () => void): number {
-  const start = performance.now();
+  const start = process.cpuUsage();
   run();
-  return performance.now() - start;
+  const { user, system } = process.cpuUsage(start);
+  return (user + system) / 1000;
 }
 
 // Ambiguous repeats doubled the work every few characters. Kept near the length of a real filename,
@@ -38,12 +41,22 @@ for (const { name: pattern, regex } of seasonPatterns) {
   });
 }
 
+// The hash is in front of the version markers, so every marker looks for one and fails
+it('movie title patterns do not rescan repeated version markers', () => {
+  const name = `[Team] Film [ABCDEF12].${'v1 ['.repeat(120)}!`;
+  for (const { regex } of movieTitleYearPatterns) {
+    expect(measure(() => regex.exec(name))).toBeLessThan(250);
+  }
+  expect(measure(() => parseTitleAndYear(name))).toBeLessThan(250);
+});
+
 const longNames: Array<[string, string]> = [
   ['dashes', `A${'-'.repeat(5000)}!`],
   ['spaces', `A${' '.repeat(5000)}!`],
   ['mixed separators', `A${' _'.repeat(2500)}!`],
   ['tabs', `A${'\t'.repeat(5000)}!`],
   ['brackets', `A 2008 ${'['.repeat(5000)}`],
+  ['dotted numbers', `[a] b ${'.01'.repeat(1666)}!`],
   ['episode labels', `[a] b ${'E100 '.repeat(1000)}\n!`],
   ['release suffixes', `${'-1'.repeat(2500)}!`],
 ];
@@ -62,6 +75,15 @@ it('reads a line break as a space', () => {
   });
   expect(parseSeason('Some\nShow.S01E02.720p')).toMatchObject({
     seriesTitle: 'Some Show',
+    seasons: [1],
+    episodeNumbers: [2],
+  });
+  expect(filenameParse('Film.2020.DTS\nHD-GRP').audioCodec).toBe('DTS-HD');
+});
+
+it('reads a decimal that only fits the second of two dotted numbers', () => {
+  expect(parseSeason('[G] Show 10.12.5 S01E02.mkv')).toMatchObject({
+    seriesTitle: 'Show 10 12 5',
     seasons: [1],
     episodeNumbers: [2],
   });

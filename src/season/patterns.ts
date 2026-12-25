@@ -87,10 +87,11 @@ export const seasonPatterns: SeasonPattern[] = [
     'anime-subgroup-title-episode-absolute',
     /^(?:\[(?<subgroup>[^\]\r\n]+)\][-_. ]?)(?<title>[^\r\n]+?)[-_. ](?:Episode)[-_. ]+(?<absoluteepisode>(?<!\d)\d{2,3}(\.\d{1,2})?(?!\d))(?:[-_. ]+(?<absoluteepisode1>(?<!\d)\d{2,3}(\.\d{1,2})?(?!\d)))*[-_. ]*(?<hash>\[\w{8}\])?(?:$|\.)?/i,
   ),
-  // In `10.16-27` the .16 is a decimal, or season 16 when an episode follows it
+  // A decimal is only left out when what follows needs it: `10.16-27` can be season 16, and the 5 in
+  // `10.12.5` is only readable as 12.5. That check is capped, it runs for every number
   absoluteEpisode(
     'anime-subgroup-absolute-plus-season-episode',
-    /^(?:\[(?<subgroup>[^\]\r\n]+)\][-_.\s]?)(?<title>[^\r\n](?:[^\r\n]*?[a-z\d()[!])??)[^a-z\d()[!]+(?<absoluteepisode>\d{2,3}(?:\.\d{1,2}(?!\d)|(?!\d|\.\d{1,2}[^a-z\d()[!])|(?=\.\d{1,2}(?:-(?![ex])|[ex]|\W[ex]){1,2}\d{2}(?!\d))))(?:[^a-z\d()[!]+(?<absoluteepisode1>\d{2,3}(?:\.\d{1,2}(?!\d)|(?!\d|\.\d{1,2}[^a-z\d()[!])|(?=\.\d{1,2}(?:-(?![ex])|[ex]|\W[ex]){1,2}\d{2}(?!\d)))))*[-_.\s]+(?:S?(?<season>(?<!\d)\d{1,2}(?!\d))(?:-(?![ex])|[ex]|\W[ex]){1,2}(?<episode>\d{2}(?!\d))(?:(?:-(?![ex])|[ex]|\W[ex]){1,2}(?<episode1>\d{2}(?!\d)))*)[^\r\n]*(?:$|\.)/i,
+    /^(?:\[(?<subgroup>[^\]\r\n]+)\][-_.\s]?)(?<title>[^\r\n](?:[^\r\n]*?[a-z\d()[!])??)[^a-z\d()[!]+(?<absoluteepisode>\d{2,3}(?:\.\d{1,2}(?!\d)|(?!\d|\.\d{1,2}[^a-z\d()[!])|(?=\.\d{1,2}(?:-(?![ex])|[ex]|\W[ex]){1,2}\d{2}(?!\d))|(?=(?:\.\d{2}\.\d{2}){0,4}\.\d{2}\.\d(?!\d))))(?:[^a-z\d()[!]+(?<absoluteepisode1>\d{2,3}(?:\.\d{1,2}(?!\d)|(?!\d|\.\d{1,2}[^a-z\d()[!])|(?=\.\d{1,2}(?:-(?![ex])|[ex]|\W[ex]){1,2}\d{2}(?!\d))|(?=(?:\.\d{2}\.\d{2}){0,4}\.\d{2}\.\d(?!\d)))))*[-_.\s]+(?:S?(?<season>(?<!\d)\d{1,2}(?!\d))(?:-(?![ex])|[ex]|\W[ex]){1,2}(?<episode>\d{2}(?!\d))(?:(?:-(?![ex])|[ex]|\W[ex]){1,2}(?<episode1>\d{2}(?!\d)))*)[^\r\n]*(?:$|\.)/i,
   ),
   absoluteEpisode(
     'anime-subgroup-season-episode-plus-absolute',

@@ -9,7 +9,7 @@ import type { Resolution } from './resolution.js';
 import { parseSeason, type Season } from './season/index.js';
 import type { Source } from './source.js';
 import { parseTitleAndYear } from './title/index.js';
-import { removeEmpty } from './utils.js';
+import { removeEmpty, replaceLineBreaks } from './utils.js';
 import { parseVideoCodec, type VideoCodec } from './videoCodec.js';
 
 type ParsedTvInfo = Omit<Season, 'releaseTitle' | 'seriesTitle'>;
@@ -36,10 +36,11 @@ export type ParsedShow = ParsedTvInfo & BaseParsed & { isTv: true };
 export type ParsedFilename = ParsedMovie | ParsedShow;
 
 /**
- * @param name release / file name
+ * @param releaseName release / file name
  * @param isTV
  */
-export function filenameParse(name: string, isTv = false): ParsedFilename {
+export function filenameParse(releaseName: string, isTv = false): ParsedFilename {
+  const name = replaceLineBreaks(releaseName);
   // Compute once and share with sub-parsers to avoid 3 redundant calls
   const titleAndYear = parseTitleAndYear(name);
   const parsedTitle = titleAndYear.title;
