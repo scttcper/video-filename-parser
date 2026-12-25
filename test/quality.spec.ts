@@ -28,6 +28,9 @@ const versionCases: Array<[string, number]> = [
   ['[Vivid-Asenshi] Akame ga Kill - 02v2 [1F67AB55]', 2],
   ['Movie.Title.2020.1080p.WEB.h264.v2-GRP', 2],
   ['Movie.V2.2021.1080p.WEB-DL.x264-GRP', 1],
+  ['Movie.V2.Name.2021.WEB.V3.mkv', 3],
+  ['Movie.[v2].2021.WEB.V3.mkv', 2],
+  ['Movie.2021.WEB.V3.PROPER.REPACK2', 4],
   ['Project.V.2019.1080p.WEB-DL.x264-GRP', 1],
 ];
 

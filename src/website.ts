@@ -7,8 +7,10 @@ export const websitePrefixExp: RegExp = new RegExp(
   'i',
 );
 
+// Dashes also match the domain pattern. Try only the end of the run, keeping one dash
+// if it is the whole label before a dot (Show.S01E02.Pilot---.mkv).
 export const websitePostfixExp: RegExp = new RegExp(
-  String.raw`(?:\[[ \t]{0,32}${domainExp}[ \t]{0,32}\]|(?<![ -])[ -]{2,}${domainExp})$`,
+  String.raw`(?:\[[ \t]{0,32}${domainExp}[ \t]{0,32}\]|(?<![ -])[ -]{2,}(?=[^- ]|-\.)${domainExp})$`,
   'i',
 );
 

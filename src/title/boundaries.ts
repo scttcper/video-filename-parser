@@ -49,12 +49,12 @@ const lowerCaseLetterExp = /\p{Ll}/u;
 
 // The first match with a lower case letter somewhere before it
 function searchAfterLowerCase(title: string, exp: RegExp): number {
-  for (const match of title.matchAll(exp)) {
-    if (lowerCaseLetterExp.test(title.slice(0, match.index))) {
-      return match.index;
-    }
+  const firstLowerCase = title.search(lowerCaseLetterExp);
+  if (firstLowerCase === -1) {
+    return -1;
   }
-  return -1;
+  exp.lastIndex = firstLowerCase + 1;
+  return exp.exec(title)?.index ?? -1;
 }
 
 // Built on first use, language.ts imports the title parser so Language isn't set at load time

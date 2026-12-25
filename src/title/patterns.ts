@@ -6,14 +6,12 @@ export const releaseGroupSuffixExp: RegExp = /-([a-z0-9]+)$/i;
 // Cheap checks for what these anime patterns require, so names without it skip the scan
 const animeYearExp = /(?:1[89]|20)\d{2}/;
 const animeParenthesizedYearExp = /\((?:1[89]|20)\d{2}\)/;
-// The CRC hash these anime patterns end with, checked first so names without one skip them
-const animeHashExp = /\[\w{8}\](?:$|\.)/;
 
 // Release info that can sit between German/TrueFrench and the year
 const releaseInfoExp =
   /\b(?:[DM]L|LD|MD|E?AC3|DTS|DD[P+]?|AAC|Dubbed|Synced|Subbed|SUBFIX|DOKU|DOCU|DVD\w*|PAL|NTSC|Blu-?Ray|(?:BD|BR|HD|SAT|TV|VHS)Rip|WEB\w*|[HSP]DTV|UHD|\d{3,4}[pi]|[xh]\.?26[45]|AVC|HEVC|XviD|REMUX|UNCUT|UNRATED|EXTENDED|THEATRICAL|REMASTERED|iNTERNAL|REPACK|PROPER|COMPLETE)\b/i;
 const languageMarkerExp = /German|TrueFrench/i;
-const yearAfterLanguageExp = /(?:19|20)\d{2}/;
+const releaseYearExp = /(?:19|20)\d{2}/;
 const titleLetterExp = /\p{L}/u;
 
 /**
@@ -22,6 +20,11 @@ const titleLetterExp = /\p{L}/u;
  * "Der Film"
  */
 function hasReleaseInfoAfterLanguage(match: RegExpExecArray, title: string): boolean {
+  // If the first eligible language follows a year, all later ones do too.
+  if (releaseYearExp.test(match.groups?.beforeLanguage ?? '')) {
+    return false;
+  }
+
   if (!titleLetterExp.test(match.groups?.afterLanguage ?? '')) {
     return true;
   }
@@ -32,7 +35,7 @@ function hasReleaseInfoAfterLanguage(match: RegExpExecArray, title: string): boo
   }
 
   const afterLanguage = title.slice(language.index + language[0].length);
-  const yearIndex = afterLanguage.search(yearAfterLanguageExp);
+  const yearIndex = afterLanguage.search(releaseYearExp);
   const beforeYear = yearIndex === -1 ? afterLanguage : afterLanguage.slice(0, yearIndex);
   const releaseInfoIndex = beforeYear.search(releaseInfoExp);
   return releaseInfoIndex !== -1 && !titleLetterExp.test(beforeYear.slice(0, releaseInfoIndex));
@@ -60,28 +63,27 @@ export const movieTitleYearPatterns: TitleYearPattern[] = [
   },
   {
     name: 'anime-subgroup-title-version-hash',
-    guard: animeHashExp,
+    beforeHash: true,
     regex:
-      /^(?:\[(?<subgroup>[^\r\n][^\]\r\n]*(?:\](?=[([])[^\]\r\n]*)*?)\][-_. ]?)(?<title>(?![([]).+?)v\d{1,2}[-_. ].*?\[\w{8}\](?:$|\.)/i,
+      /^(?:\[(?<subgroup>[^\r\n][^\]\r\n]*(?:\](?=[([])[^\]\r\n]*)*?)\][-_. ]?)(?<title>(?![([]).+?)v\d{1,2}[-_. ]/i,
   },
   {
     name: 'anime-subgroup-title-bracket-hash',
-    guard: animeHashExp,
-    regex:
-      /^(?:\[(?<subgroup>[^\]\r\n]+?)\][-_. ]?)(?<title>(?![([])[^[\r\n]+?)\[[^\r\n]*?\[\w{8}\](?:$|\.)/i,
+    beforeHash: true,
+    regex: /^\[(?<subgroup>[^\]\r\n]+)\][-_. ]?(?<title>(?![([])[^[\r\n]+)\[/i,
   },
   {
     name: 'anime-subgroup-title-hash',
-    guard: animeHashExp,
+    beforeHash: true,
     regex:
-      /^(?:\[(?<subgroup>[^\r\n][^\]\r\n]*(?:\](?=[([])[^\]\r\n]*)*?)\][-_. ]?)(?<title>(?![([]).+)[[(][^\])].*?\[\w{8}\](?:$|\.)/i,
+      /^(?:\[(?<subgroup>[^\r\n][^\]\r\n]*(?:\](?=[([])[^\]\r\n]*)*?)\][-_. ]?)(?<title>(?![([]).+)[[(][^\])]/i,
   },
   // German/TrueFrench tracker names put the language before the year: Title.German.DL.2011
   {
     name: 'german-truefrench',
     guard: /german|truefrench/i,
     regex:
-      /^(?<title>(?![([]).+?)((\W|_))(\(?\b(?<edition>(((Recut.|Extended.|Ultimate.)?(Director.?s|Collector.?s|Theatrical|Ultimate|Extended|Despecialized|(Special|Rouge|Final|Assembly|Imperial|Diamond|Signature|Hunter|Rekall)(?=(.(Cut|Edition|Version)))|\d{2,3}(th)?.Anniversary)(?:.(Cut|Edition|Version))?(.(Extended|Uncensored|Remastered|Unrated|Uncut|Open.?Matte|IMAX|Fan.?Edit))?|((Uncensored|Remastered|Unrated|Uncut|Open?.Matte|IMAX|Fan.?Edit|Restored|((2|3|4)in1))))))\b\)?.{1,3})?(?:German|TrueFrench)\b(?<!(?:Good|The)[_ .-](?:German|TrueFrench))(?<!(?:19|20)\d{2}.*(?:German|TrueFrench))(?<afterLanguage>.+?)(?=((19|20)\d{2}|$))(?<year>(19|20)\d{2}(?!p|i|\d|\]|\W\d))?(\W+|_|$)(?!\\)/i,
+      /^(?<beforeLanguage>(?<title>(?![([]).+?)((\W|_))(\(?\b(?<edition>(((Recut.|Extended.|Ultimate.)?(Director.?s|Collector.?s|Theatrical|Ultimate|Extended|Despecialized|(Special|Rouge|Final|Assembly|Imperial|Diamond|Signature|Hunter|Rekall)(?=(.(Cut|Edition|Version)))|\d{2,3}(th)?.Anniversary)(?:.(Cut|Edition|Version))?(.(Extended|Uncensored|Remastered|Unrated|Uncut|Open.?Matte|IMAX|Fan.?Edit))?|((Uncensored|Remastered|Unrated|Uncut|Open?.Matte|IMAX|Fan.?Edit|Restored|((2|3|4)in1))))))\b\)?.{1,3})?)(?<!(?:Good|The)[_ .-])(?:German|TrueFrench)\b(?<afterLanguage>.+?)(?=((19|20)\d{2}|$))(?<year>(19|20)\d{2}(?!p|i|\d|\]|\W\d))?(\W+|_|$)(?!\\)/i,
     accept: hasReleaseInfoAfterLanguage,
   },
   {

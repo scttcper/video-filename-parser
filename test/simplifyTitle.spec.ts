@@ -18,6 +18,8 @@ const cleanupCases: Array<[string, string]> = [
   ['The.Middle.', 'The Middle'],
   ['Incassable.TRUE.FRENCH.PROPER.READ.NFO.DVDRiP.DiVX.SBC-KFT', 'Incassable'],
   ['Prometheus.Extended.Directors.Cut.Fan.Edit', 'Prometheus'],
+  ['Movie.25th.Anniversary.Edition.GERMAN.PROPER', 'Movie'],
+  ['The.25th.Anniversary.Edition', 'The 25th Anniversary Edition'],
 ];
 for (const [title, result] of cleanupCases) {
   it(`cleanup movie title "${title}"`, () => {

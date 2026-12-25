@@ -24,6 +24,8 @@ const emptyBracketsExp = /(?<![-_. ])[-_. ]*(?:\[[-_. ]*\]|\([-_. ]*\))/g;
 const yearFirstFolderExp = /^[([](?<year>(?:19|20)\d{2})[)\]][-_. ]+(?<title>[^\r\n]+)$/;
 const yearExp = /^\d{4}$/;
 const titleWordExp = /\p{L}/u;
+// Find the last CRC once. Otherwise each possible version or bracket searches the whole suffix.
+const beforeAnimeHashExp = /^(\[.*)\[\w{8}\](?:$|\.)/;
 const openBracketExp = /(?<![-_. ])[-_. ]*[[(]/;
 // Where a title without a year runs into its first [tag]. Separators in front of it are cut too,
 // from the first one that follows a separator when the run itself starts after a bracket.
@@ -40,9 +42,14 @@ export function parseTitleAndYear(name: string): TitleAndYear {
 
   // Removing the group from the end could be trouble if a title is "title-year"
   const grouplessTitle = simpleTitle.replace(releaseGroupSuffixExp, '');
+  const beforeHash = beforeAnimeHashExp.exec(grouplessTitle)?.[1];
 
   for (const pattern of movieTitleYearPatterns) {
-    const result = parseTitleYearPattern(pattern, grouplessTitle, title);
+    const input = pattern.beforeHash ? beforeHash : grouplessTitle;
+    if (input === undefined) {
+      continue;
+    }
+    const result = parseTitleYearPattern(pattern, input, title);
     if (result !== null) {
       return result;
     }

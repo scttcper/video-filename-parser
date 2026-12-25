@@ -7,8 +7,9 @@ const realRegex = /\b(?<real>REAL)\b/; // not insensitive
 const realGlobalExp = new RegExp(realRegex.source, 'g');
 const repackRegex = /\b(?<repack>repack\d?|rerip\d?)\b/i;
 // A bare `v2` only counts after the year, otherwise titles like "Movie.V2.2021" bump the version
-const versionExp =
-  /\d[-._ ]?v(\d)[-._ ]|\bv(\d)\b(?!.*\b(?:19|20)\d{2}\b)|\[v(\d)\]|repack(\d)|rerip(\d)/i;
+const versionExp = /\d[-._ ]?v(\d)[-._ ]|\[v(\d)\]|repack(\d)|rerip(\d)/i;
+const bareVersionExp = /\bv(\d)\b/g;
+const throughLastYearExp = /^.*\b(?:19|20)\d{2}\b/;
 
 const remuxExp =
   /(?:[_. [(]|\d{4}p-|\bHybrid-)(?:(?:BD|UHD)[-_. ]?)?Remux\b|(?:(?:BD|UHD)[-_. ]?)?Remux[_. ]\d{4}p/i;
@@ -137,25 +138,26 @@ type QualityPolicy = {
   getOverrides: (context: QualityContext) => QualityResultOverrides;
 };
 
+function findVersion(title: string): number | undefined {
+  const explicit = versionExp.exec(title);
+  // Find the last year once instead of searching for one after every bare v2.
+  if (title.includes('v')) {
+    bareVersionExp.lastIndex = throughLastYearExp.exec(title)?.[0].length ?? 0;
+    const bare = bareVersionExp.exec(title);
+    if (bare && (!explicit || bare.index < explicit.index)) {
+      return Number(bare[1]);
+    }
+  }
+  return explicit ? Number(explicit.slice(1).find(Boolean)) : undefined;
+}
+
 export function parseQualityModifyers(title: string): Revision {
   const normalizedTitle = title.trim().replaceAll('_', ' ').trim().toLowerCase();
 
   const result: Revision = {
-    version: 1,
+    version: findVersion(normalizedTitle) ?? 1,
     real: 0,
   };
-
-  if (properRegex.test(normalizedTitle)) {
-    result.version = 2;
-  }
-
-  const versionResult = versionExp.exec(normalizedTitle);
-  const versionText = versionResult?.slice(1).find(Boolean);
-  const version = versionText === undefined ? undefined : Number.parseInt(versionText, 10);
-
-  if (versionResult && version !== undefined && !Number.isNaN(version)) {
-    result.version = version;
-  }
 
   let realCount = 0;
   // use non normalized title to prevent insensitive REAL matching
@@ -165,12 +167,11 @@ export function parseQualityModifyers(title: string): Revision {
 
   result.real = realCount;
 
-  if (properRegex.test(normalizedTitle)) {
-    result.version = version === undefined || Number.isNaN(version) ? 2 : version + 1;
+  const isRepack = repackRegex.test(normalizedTitle);
+  if (isRepack || properRegex.test(normalizedTitle)) {
+    result.version++;
   }
-
-  if (repackRegex.test(normalizedTitle)) {
-    result.version = version === undefined || Number.isNaN(version) ? 2 : version + 1;
+  if (isRepack) {
     result.isRepack = true;
   }
 

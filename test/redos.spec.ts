@@ -1,21 +1,22 @@
+import { runInNewContext } from 'node:vm';
+
 import { expect, it } from 'vitest';
 
 import { filenameParse, parseSeason, parseTitleAndYear } from '../src/index.js';
-import { seasonPatterns } from '../src/season/patterns.js';
+import { matchSeasonPattern, seasonPatterns } from '../src/season/patterns.js';
 import { movieTitleYearPatterns } from '../src/title/patterns.js';
+import { replaceLineBreaks } from '../src/utils.js';
 
-// Release names are untrusted input, so no name may make a regex backtrack for seconds.
-
-// CPU time, a busy machine makes wall-clock time several times longer
-function measure(run: () => void): number {
+// Use CPU time so a busy machine doesn't fail the test. A separate wall-clock limit can
+// interrupt a stuck synchronous regex, even if it never returns to the test runner.
+function expectFast(parse: () => void, limitMs = 500): void {
   const start = process.cpuUsage();
-  run();
+  runInNewContext('parse()', { parse }, { timeout: 5000 });
   const { user, system } = process.cpuUsage(start);
-  return (user + system) / 1000;
+  expect((user + system) / 1000).toBeLessThan(limitMs);
 }
 
-// Ambiguous repeats doubled the work every few characters. Kept near the length of a real filename,
-// so a regression takes seconds and fails instead of hanging the run.
+// These used to take seconds at the length of a real filename.
 const shortNames = [
   `A - 01${'.01'.repeat(28)}!`,
   `[a] b ${'.01'.repeat(28)}!`,
@@ -26,65 +27,74 @@ const shortNames = [
   `[a] b 1x01${'-e01'.repeat(22)}!`,
 ];
 
-for (const name of shortNames) {
-  it(`parses ${JSON.stringify(name.slice(0, 20))}... without exponential backtracking`, () => {
-    expect(measure(() => filenameParse(name, true))).toBeLessThan(250);
-  });
-}
-
-// An earlier pattern can match first and hide a slow one, so try each on its own
-for (const { name: pattern, regex } of seasonPatterns) {
-  it(`season pattern ${pattern} has no exponential backtracking`, () => {
+it('parses ambiguous episode lists without exponential backtracking', () => {
+  expectFast(() => {
     for (const name of shortNames) {
-      expect(measure(() => regex.exec(name.replace('\n', ' ')))).toBeLessThan(250);
+      filenameParse(name, true);
     }
+  }, 250);
+});
+
+// An earlier pattern can match first and hide a slow one, so try each on its own.
+for (const pattern of seasonPatterns) {
+  it(`parses ambiguous lists with the ${pattern.name} pattern`, () => {
+    expectFast(() => {
+      for (const input of shortNames) {
+        const title = replaceLineBreaks(input);
+        const match = matchSeasonPattern(pattern, title);
+        if (match?.groups) {
+          pattern.parse(match, title);
+        }
+      }
+    }, 250);
   });
 }
 
-// The hash is in front of the version markers, so every marker looks for one and fails
+// The hash is in front of the version markers, so searching after each one always fails.
 it('movie title patterns do not rescan repeated version markers', () => {
-  const name = `[Team] Film [ABCDEF12].${'v1 ['.repeat(120)}!`;
-  for (const { regex } of movieTitleYearPatterns) {
-    expect(measure(() => regex.exec(name))).toBeLessThan(250);
-  }
-  expect(measure(() => parseTitleAndYear(name))).toBeLessThan(250);
+  const name = `[Team] Film [ABCDEF12].${'v1 ['.repeat(10_000)}!`;
+  expectFast(() => {
+    for (const { regex } of movieTitleYearPatterns) {
+      regex.exec(name);
+    }
+    parseTitleAndYear(name);
+  });
 });
 
 const longNames: Array<[string, string]> = [
-  ['dashes', `A${'-'.repeat(5000)}!`],
-  ['spaces', `A${' '.repeat(5000)}!`],
-  ['mixed separators', `A${' _'.repeat(2500)}!`],
-  ['tabs', `A${'\t'.repeat(5000)}!`],
-  ['brackets', `A 2008 ${'['.repeat(5000)}`],
-  ['dotted numbers', `[a] b ${'.01'.repeat(1666)}!`],
-  ['episode labels', `[a] b ${'E100 '.repeat(1000)}\n!`],
-  ['release suffixes', `${'-1'.repeat(2500)}!`],
+  ['dashes', `A${'-'.repeat(10_000)}!`],
+  ['spaces', `A${' '.repeat(10_000)}!`],
+  ['mixed separators', `A${' _'.repeat(5000)}!`],
+  ['tabs', `A${'\t'.repeat(10_000)}!`],
+  ['brackets', `A 2008 ${'['.repeat(40_000)}`],
+  ['dotted numbers', `[a] b ${'.01'.repeat(10_000)}!`],
+  ['numbers after a hash', `Show [ABCDEF12].${'.01'.repeat(12_000)}!`],
+  ['episodes before a tag', `Show.${'S01E02.'.repeat(5000)}[Group]`],
+  ['episode labels', `[a] b ${'E100 '.repeat(2000)}\n!`],
+  ['release suffixes', `${'-1'.repeat(5000)}!`],
+  ['edition tags', `Movie${'.Extended'.repeat(5000)}`],
+  ['language tags', `Movie${'.GERMAN'.repeat(6000)}`],
+  ['episode tags', `Show.S01E02.${'[tag]'.repeat(10_000)}Title`],
 ];
 
 for (const [label, name] of longNames) {
   it(`parses a long run of ${label} quickly`, () => {
-    expect(measure(() => filenameParse(name))).toBeLessThan(500);
-    expect(measure(() => filenameParse(name, true))).toBeLessThan(500);
+    expectFast(() => filenameParse(name));
+    expectFast(() => filenameParse(name, true));
   });
 }
 
-it('reads a line break as a space', () => {
-  expect(parseTitleAndYear('Some\nMovie.2008.1080p')).toEqual({
-    title: 'Some Movie',
-    year: '2008',
+for (const lineBreak of ['\n', '\r', '\r\n', '\u2028', '\u2029']) {
+  it(`reads ${JSON.stringify(lineBreak)} as a single space`, () => {
+    expect(parseTitleAndYear(`Some${lineBreak}Movie.2008.1080p`)).toEqual({
+      title: 'Some Movie',
+      year: '2008',
+    });
+    expect(parseSeason(`Some${lineBreak}Show.S01E02.720p`)).toMatchObject({
+      seriesTitle: 'Some Show',
+      seasons: [1],
+      episodeNumbers: [2],
+    });
+    expect(filenameParse(`Film.2020.DTS${lineBreak}HD-GRP`).audioCodec).toBe('DTS-HD');
   });
-  expect(parseSeason('Some\nShow.S01E02.720p')).toMatchObject({
-    seriesTitle: 'Some Show',
-    seasons: [1],
-    episodeNumbers: [2],
-  });
-  expect(filenameParse('Film.2020.DTS\nHD-GRP').audioCodec).toBe('DTS-HD');
-});
-
-it('reads a decimal that only fits the second of two dotted numbers', () => {
-  expect(parseSeason('[G] Show 10.12.5 S01E02.mkv')).toMatchObject({
-    seriesTitle: 'Show 10 12 5',
-    seasons: [1],
-    episodeNumbers: [2],
-  });
-});
+}

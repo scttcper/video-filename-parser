@@ -37,7 +37,7 @@ export type ParsedFilename = ParsedMovie | ParsedShow;
 
 /**
  * @param releaseName release / file name
- * @param isTV
+ * @param isTv
  */
 export function filenameParse(releaseName: string, isTv = false): ParsedFilename {
   const name = replaceLineBreaks(releaseName);

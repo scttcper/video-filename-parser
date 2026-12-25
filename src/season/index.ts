@@ -9,7 +9,7 @@ import {
   parseRemainder,
 } from './common.js';
 import {
-  preSubstitutions,
+  matchSeasonPattern,
   rejectedPatterns,
   seasonPatterns,
   seasonSimpleTitleExp,
@@ -38,15 +38,17 @@ export interface Season {
   // ReleaseTokens:
 }
 
+// Korean releases from these groups use an air date in place of a season number.
+const koreanGroupExp = /-(?:F1RST|NEXT)(?:\.[a-z\d]{2,4})?$/;
+const datedEpisodeExp = /\.E(\d{2,4})\.\d{6}\./;
+
 export function parseSeason(title: string): Season | null {
   if (!preValidation(title)) {
     return null;
   }
 
-  let substituted = replaceLineBreaks(title);
-  for (const [exp, replacement] of preSubstitutions) {
-    substituted = substituted.replace(exp, replacement);
-  }
+  const name = replaceLineBreaks(title);
+  const substituted = koreanGroupExp.test(name) ? name.replace(datedEpisodeExp, '.S01E$1.') : name;
 
   const simpleTitle = normalizeSixDigitAirDate(
     substituted,
@@ -54,7 +56,7 @@ export function parseSeason(title: string): Season | null {
   );
 
   for (const pattern of seasonPatterns) {
-    const match = pattern.regex.exec(simpleTitle);
+    const match = matchSeasonPattern(pattern, simpleTitle);
     if (!match?.groups) {
       continue;
     }

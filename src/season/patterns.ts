@@ -1,5 +1,6 @@
 import {
   parseAbsoluteEpisodeMatch,
+  parseAbsoluteWithSeason,
   parseAirDateMatch,
   parsePartialSeasonMatch,
   parseSeasonEpisodeMatch,
@@ -10,20 +11,24 @@ import {
 export interface SeasonPattern {
   name: string;
   regex: RegExp;
+  /** Only search through the last token that can end this pattern. */
+  prefix?: RegExp | undefined;
   stopOnNull?: boolean;
   parse: (match: RegExpExecArray, simpleTitle: string) => ParsedMatchCollection | null;
 }
 
-const airDate = (name: string, regex: RegExp): SeasonPattern => ({
+const airDate = (name: string, regex: RegExp, prefix?: RegExp): SeasonPattern => ({
   name,
   regex,
+  prefix,
   stopOnNull: true,
   parse: parseAirDateMatch,
 });
 
-const seasonEpisode = (name: string, regex: RegExp): SeasonPattern => ({
+const seasonEpisode = (name: string, regex: RegExp, prefix?: RegExp): SeasonPattern => ({
   name,
   regex,
+  prefix,
   parse: parseSeasonEpisodeMatch,
 });
 
@@ -39,11 +44,19 @@ const partialSeason = (name: string, regex: RegExp): SeasonPattern => ({
   parse: parsePartialSeasonMatch,
 });
 
-const absoluteEpisode = (name: string, regex: RegExp): SeasonPattern => ({
+const absoluteEpisode = (name: string, regex: RegExp, prefix?: RegExp): SeasonPattern => ({
   name,
   regex,
+  prefix,
   parse: parseAbsoluteEpisodeMatch,
 });
+
+// A tag in front of the episode list can't satisfy a pattern that needs a tag after it.
+// Keep the original title for parsing the remainder, even if the search stops early.
+export function matchSeasonPattern(pattern: SeasonPattern, title: string): RegExpExecArray | null {
+  const input = pattern.prefix ? pattern.prefix.exec(title)?.[0] : title;
+  return input === undefined ? null : pattern.regex.exec(input);
+}
 
 // Sonarr's .NET patterns repeat named groups like `(?:E(?<episode>\d+))+` and read every capture.
 // JavaScript only keeps the last repetition, so repeated tokens are written as the first token
@@ -73,7 +86,8 @@ export const seasonPatterns: SeasonPattern[] = [
   ),
   seasonEpisode(
     'multi-episode-with-title-and-trailing-info',
-    /^(?<title>[^\r\n](?:[^\r\n]*?[a-z\d()[!])??)(?:[^a-z\d()[!]+S?(?<season>(?<!\d)(?:\d{1,2})(?!\d))(?:[ex]|\W[ex]|_){1,2}(?=[^\]\r\n]*\[[^\]])(?=[^\]\r\n]*\](?!\\))(?<episode>\d{2,3}(?!\d))(?:(?:(?:[-_]\W?|[^\w-])?[ex]|[-_]{1,2}(?=\d{2,3}(?![\da-z])))(?<episode1>\d{2,3}(?!\d)))+)[^[\]\r\n]*(?:\[[^\]\r\n]+\])(?!\\)/i,
+    /^(?<title>[^\r\n](?:[^\r\n]*?[a-z\d()[!])??)(?:[^a-z\d()[!]+S?(?<season>(?<!\d)(?:\d{1,2})(?!\d))(?:[ex]|\W[ex]|_){1,2}(?<episode>\d{2,3}(?!\d))(?:(?:(?:[-_]\W?|[^\w-])?[ex]|[-_]{1,2}(?=\d{2,3}(?![\da-z])))(?<episode1>\d{2,3}(?!\d)))+)[^[\]\r\n]*(?:\[[^\]\r\n]+\])(?!\\)/i,
+    /^.*\](?!\\)/,
   ),
   seasonEpisode(
     'multi-episode-no-title',
@@ -87,12 +101,11 @@ export const seasonPatterns: SeasonPattern[] = [
     'anime-subgroup-title-episode-absolute',
     /^(?:\[(?<subgroup>[^\]\r\n]+)\][-_. ]?)(?<title>[^\r\n]+?)[-_. ](?:Episode)[-_. ]+(?<absoluteepisode>(?<!\d)\d{2,3}(\.\d{1,2})?(?!\d))(?:[-_. ]+(?<absoluteepisode1>(?<!\d)\d{2,3}(\.\d{1,2})?(?!\d)))*[-_. ]*(?<hash>\[\w{8}\])?(?:$|\.)?/i,
   ),
-  // A decimal is only left out when what follows needs it: `10.16-27` can be season 16, and the 5 in
-  // `10.12.5` is only readable as 12.5. That check is capped, it runs for every number
-  absoluteEpisode(
-    'anime-subgroup-absolute-plus-season-episode',
-    /^(?:\[(?<subgroup>[^\]\r\n]+)\][-_.\s]?)(?<title>[^\r\n](?:[^\r\n]*?[a-z\d()[!])??)[^a-z\d()[!]+(?<absoluteepisode>\d{2,3}(?:\.\d{1,2}(?!\d)|(?!\d|\.\d{1,2}[^a-z\d()[!])|(?=\.\d{1,2}(?:-(?![ex])|[ex]|\W[ex]){1,2}\d{2}(?!\d))|(?=(?:\.\d{2}\.\d{2}){0,4}\.\d{2}\.\d(?!\d))))(?:[^a-z\d()[!]+(?<absoluteepisode1>\d{2,3}(?:\.\d{1,2}(?!\d)|(?!\d|\.\d{1,2}[^a-z\d()[!])|(?=\.\d{1,2}(?:-(?![ex])|[ex]|\W[ex]){1,2}\d{2}(?!\d))|(?=(?:\.\d{2}\.\d{2}){0,4}\.\d{2}\.\d(?!\d)))))*[-_.\s]+(?:S?(?<season>(?<!\d)\d{1,2}(?!\d))(?:-(?![ex])|[ex]|\W[ex]){1,2}(?<episode>\d{2}(?!\d))(?:(?:-(?![ex])|[ex]|\W[ex]){1,2}(?<episode1>\d{2}(?!\d)))*)[^\r\n]*(?:$|\.)/i,
-  ),
+  {
+    name: 'anime-subgroup-absolute-plus-season-episode',
+    regex: /^\[(?<subgroup>[^\]\r\n]+)\]/,
+    parse: parseAbsoluteWithSeason,
+  },
   absoluteEpisode(
     'anime-subgroup-season-episode-plus-absolute',
     /^(?:\[(?<subgroup>[^\]\r\n]+)\][-_.\s]?)(?<title>[^\r\n](?:[^\r\n]*?[a-z\d()[!])??)[^a-z\d()[!]+(?:S?(?<season>(?<!\d)\d{1,2}(?!\d))(?:-(?![ex])|[ex]|\W[ex]){1,2}(?<episode>\d{2}(?!\d))(?:(?:-(?![ex])|[ex]|\W[ex]){1,2}(?<episode1>\d{2}(?!\d)))*)[-_.\s]+(?<absoluteepisode>(?<!\d)\d{2,3}(\.\d{1,2})?(?!\d))(?:[-_.\s]+(?<absoluteepisode1>(?<!\d)\d{2,3}(\.\d{1,2})?(?!\d)))*[^\r\n]*(?:$|\.)/i,
@@ -159,14 +172,17 @@ export const seasonPatterns: SeasonPattern[] = [
   absoluteEpisode(
     'anime-title-season-episode-plus-absolute-subgroup',
     /^(?<title>[^\r\n](?:[^\r\n]*?[a-z\d()[!])??)[^a-z\d()[!]+(?:S?(?<season>(?<!\d)\d{1,2}(?!\d))(?:(?:[ex]|\W[ex]){1,2}(?<episode>(?<!\d)\d{2}(?!\d))))[-_. ]+(?=[^[\]\r\n]*\[[^\]\r\n]+\](?:$|\.mkv))(?<absoluteepisode>(?<!\d)\d{3}(\.\d{1,2})?(?!\d))(?:[-_. ]+(?<absoluteepisode1>(?<!\d)\d{3}(\.\d{1,2})?(?!\d)))*[^[\]\r\n]*\[(?<subgroup>[^\]\r\n]+)\](?:$|\.mkv)/i,
+    /^.*\](?=$|\.mkv)/i,
   ),
   absoluteEpisode(
     'anime-title-episode-absolute-subgroup',
     /^(?<title>[^\r\n]+?)[-_. ]Episode[-_. ]+(?=[^[\]\r\n]*\[[^\]\r\n]+\])(?<absoluteepisode>\d{2,3}(?:\.\d{1,2}(?!\d)|(?!\d|\.\d{1,2}(?!\d))))(?:[-_. ]+(?<absoluteepisode1>\d{2,3}(?:\.\d{1,2}(?!\d)|(?!\d|\.\d{1,2}(?!\d)))))*[^[\]\r\n]*\[(?<subgroup>[^\]\r\n]+)\][^\r\n]*(?:$|\.)/i,
+    /^.*\]/,
   ),
   absoluteEpisode(
     'anime-title-absolute-subgroup-hash',
     /^(?<title>[^\r\n](?:[^\r\n]*?[^-_.\s])??)[-_.\s]+(?=[^[\]\r\n]*\[[^\]\r\n]+\])(?<absoluteepisode>\d{3}(\.\d{1,2})(?!\d))(?:[-_.\s]+(?<absoluteepisode1>\d{3}(\.\d{1,2})(?!\d)))*[^[\]\r\n]*\[(?<subgroup>[^\]\r\n]+)\][^\r\n]*(?:$|\.)/i,
+    /^.*\]/,
   ),
   absoluteEpisode(
     'anime-absolute-ep-range',
@@ -179,19 +195,23 @@ export const seasonPatterns: SeasonPattern[] = [
   absoluteEpisode(
     'anime-title-absolute-hash',
     /^(?<title>[^\r\n](?:[^\r\n]*?[^-_.\s])??)[-_.\s]+(?=[^[\]\r\n]*\[\w{8}\](?:$|\.))(?<absoluteepisode>\d{2,3}(?:\.\d{1,2}(?!\d)|(?!\d|\.\d{1,2}[-_.\s])))(?:[-_.\s]+(?<absoluteepisode1>\d{2,3}(?:\.\d{1,2}(?!\d)|(?!\d|\.\d{1,2}[-_.\s]))))*(?:[-_. ]+(?<special>special|ova|ovd))?[-_. ]+[^[\]\r\n]*(?<hash>\[\w{8}\])(?:$|\.)/i,
+    /^.*\[\w{8}\](?=$|\.)/,
   ),
   seasonEpisode(
     'airdate-plus-season-episode',
     /^(?<title>[^\r\n](?:[^\r\n]*?\w)??)?\W*(?<airdate>\d{4}\W+[0-1][0-9]\W+[0-3][0-9])(?!\W+[0-3][0-9])[-_. ](?:s?(?<season>(?<!\d)(?:\d{1,2})(?!\d)))(?:[ex](?<episode>(?<!\d)(?:\d{1,3})(?!\d)))/i,
   ),
+  // Stop at the last possible episode so a list of dates is only read once.
   airDate(
     'airdate-and-season-episode',
     /^(?<title>[^\r\n](?:[^\r\n]*?\w)??)?\W*(?<airyear>\d{4})\W+(?<airmonth>[0-1][0-9])\W+(?<airday>[0-3][0-9])(?!\W+[0-3][0-9])[^\r\n]*?(?:s?(?<season>(?<!\d)(?:\d{1,2})(?!\d)))(?:[ex](?<episode>(?<!\d)(?:\d{1,3})(?!\d)))/i,
+    /^.*(?<!\d)\d{1,2}[ex]\d{1,3}(?!\d)/i,
   ),
   // TJET wrestling: Title E76 2024 08 08 ... [TJET], the air date identifies the episode
   airDate(
     'absolute-episode-and-airdate',
     /^(?<title>[^\r\n]+?)?[-_. ]e\d{2,3}(?!\d)[-_. ](?<airyear>\d{4})\W+(?<airmonth>[0-1][0-9])\W+(?<airday>[0-3][0-9])(?!\W+[0-3][0-9])[^\r\n]+?\[[a-z]+\]/i,
+    /^.*\[[a-z]+\]/i,
   ),
   seasonEpisode(
     'four-digit-season-s-episode',
@@ -423,12 +443,6 @@ export const seasonPatterns: SeasonPattern[] = [
 // season or episode numbers. Matches those parts of Sonarr's SimpleTitleRegex.
 export const seasonSimpleTitleExp: RegExp =
   /(?:(?:480|540|576|720|1080|1440|2160)[ip]|(?<![a-z\d])[248]k(?![a-z\d])|(?<![a-f\d])(?:8|10)[ -]?(?:b(?![a-z\d])|bits?))\s*?/gi;
-
-// Rewrites applied to the release title before the season patterns run
-export const preSubstitutions: Array<[RegExp, string]> = [
-  // Korean series without a season number, replace with S01Exxx and remove the air date
-  [/\.E(\d{2,4})\.\d{6}\.(.*-(?:F1RST|NEXT)(?:\.[a-z\d]{2,4})?)$/, '.S01E$1.$2'],
-];
 
 export const rejectedPatterns: RegExp[] = [
   /^[0-9a-zA-Z]{32}/i,

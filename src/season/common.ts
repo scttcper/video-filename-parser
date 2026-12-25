@@ -1,14 +1,15 @@
 import { removeFileExtension } from '../extensions.js';
 import { getLanguageAliasTokens, Language } from '../language.js';
 import { sceneReleaseTagExp, upperCaseSourceTagExp } from '../title/boundaries.js';
-import { articleOnlyExp, releaseTitleCleaner, sceneFlagSuffixExp } from '../title/cleanup.js';
+import { articleOnlyExp, releaseTitleCleaner, removeSceneFlags } from '../title/cleanup.js';
 import { releaseGroupSuffixExp } from '../title/patterns.js';
+import { createSuffixRemover } from '../utils.js';
 
 const requestInfoExp = /^(?:\[[^\]\r\n]+\])+/;
 const edgeTitleSeparatorsExp = /^[\s-]+|(?<![\s-])[\s-]+$/g;
 const sixDigitAirDateMatchExp =
   /(?<=[_.-])(?<airdate>(?<!\d)(?<airyear>[1-9]\d{1})(?<airmonth>[0-1][0-9])(?<airday>[0-3][0-9]))(?=[_.-])/i;
-const trailingRemainderRequestInfoExp = /(?<!\s)(?:\s*\[[^\]\r\n]+\])+$/;
+const removeTrailingTags = createSuffixRemover(/(?:\s*\[[^\]\r\n]+\])+/);
 const leadingRemainderSeparatorsExp = /^[-_.\s\])]+/;
 const leadingReleaseMetadataExp =
   /^(?:[ip][-_.\s]+[xh][-. ]?26[45]|(?:1[89]|20)\d{2}|480[ip]|576[ip]|720[ip]|1080[ip]|2160[ip]|WEB(?:[-_. ]?DL|Rip)?|Blu[-_. ]?Ray|HDTV|DVD(?:Rip)?|BDRip|BRRip|[xh][-. ]?26[45]|h[-. ]?26[45]|HEVC|XviD|DD[P+]?[-_. ]?\d|E?-?AC-?3|AAC|DTS|TrueHD|FLAC)\b/i;
@@ -142,6 +143,44 @@ export function parsePartialSeasonMatch(
   simpleTitle: string,
 ): ParsedMatchCollection | null {
   return parsePartialSeasonGroups(requireGroups(match), simpleTitle);
+}
+
+// In "[Group] Show 10.12.5 S01E02", .12 could start a second number or finish a decimal.
+// Prefer the decimal unless the digits start the season (10.16-27) or the next number
+// needs them (12.5). In either case there is only one way to continue the list.
+const episodeSeparator = String.raw`(?:-(?![ex])|[ex]|\W[ex]){1,2}`;
+const absolute = String.raw`\d{2,3}(?!\d)(?:\.\d{1,2}(?!\d)|(?!\.\d{1,2}(?!\d))|(?=\.\d{1,2}${episodeSeparator}\d{2}(?!\d))|(?=\.\d{2}\.\d(?!\d)))`;
+const gap = String.raw`[^a-z\d()[!]+`;
+const absoluteList = String.raw`(?<absoluteepisode>${absolute})(?:${gap}(?<absoluteepisode1>${absolute}))*`;
+const seasonAndEpisode = String.raw`S?(?<season>\d{1,2})${episodeSeparator}(?<episode>\d{2}(?!\d))(?:${episodeSeparator}(?<episode1>\d{2}(?!\d)))*`;
+
+// If there's no season after a list, consume the whole list as title text. Otherwise every
+// number would start a new search through all the numbers after it.
+const number = String.raw`\d{2,3}(?!\d)(?:\.\d(?!\d))?`;
+const skipList = String.raw`${number}(?:${gap}${number})*`;
+const absoluteWithSeasonExp = new RegExp(
+  String.raw`(?<![^a-z\d()[!])${gap}(?:${absoluteList}[-_.\s]+${seasonAndEpisode}|${skipList})`,
+  'gi',
+);
+
+export function parseAbsoluteWithSeason(
+  prefix: RegExpExecArray,
+  simpleTitle: string,
+): ParsedMatchCollection | null {
+  // Try the optional separator after [Group] first. Leave at least one character for the title.
+  const rest = simpleTitle.slice(prefix[0].length);
+  for (const start of /^[-_.\s]/.test(rest) ? [1, 0] : [0]) {
+    const title = rest.slice(start);
+    for (const match of title.slice(1).matchAll(absoluteWithSeasonExp)) {
+      if (match.groups?.season) {
+        return parseAbsoluteEpisodeGroups(
+          { ...match.groups, title: title.slice(0, match.index + 1) },
+          simpleTitle,
+        );
+      }
+    }
+  }
+  return null;
 }
 
 export function parseAbsoluteEpisodeMatch(
@@ -436,10 +475,10 @@ function finishResult(
  * nothing says a word in the episode title is a tag: Speaking.French.mkv, My.PAL.Joey.mkv
  */
 export function parseRemainder(releaseTokens: string, hasRemovedTags = false): string | undefined {
-  const rawRemainder = removeFileExtension(releaseTokens)
+  const withoutHash = removeFileExtension(releaseTokens)
     .replace(episodeVersionExp, '')
-    .replaceAll(hashTagExp, '')
-    .replace(trailingRemainderRequestInfoExp, '')
+    .replaceAll(hashTagExp, '');
+  const rawRemainder = removeTrailingTags(withoutHash)
     .replace(releaseGroupSuffixExp, '')
     .replaceAll(emptyBracketsExp, '')
     .replace(leadingRemainderSeparatorsExp, '');
@@ -461,7 +500,7 @@ export function parseRemainder(releaseTokens: string, hasRemovedTags = false): s
       ? rawRemainder.slice(0, sourceTag)
       : rawRemainder;
 
-  const cleanRemainder = releaseTitleCleaner(untaggedRemainder)?.replace(sceneFlagSuffixExp, '');
+  const cleanRemainder = removeSceneFlags(releaseTitleCleaner(untaggedRemainder) ?? '');
   const remainder =
     cleanRemainder && hasRemovedTags ? removeLanguageTags(cleanRemainder) : cleanRemainder;
 

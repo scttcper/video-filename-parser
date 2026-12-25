@@ -1,23 +1,18 @@
 import { removeFileExtension } from './extensions.js';
 import { simplifyTitle } from './title/cleanup.js';
 import { parseTitleAndYear } from './title/index.js';
+import { createSuffixRemover } from './utils.js';
 import { cleanTorrentSuffixExp, removeWebsitePrefix } from './website.js';
 
-const cleanupSuffixPattern = String.raw`-(?:RP|1|NZBGeek|Obfuscated|Obfuscation|Scrambled|sample|Pre|postbot|xpost|Rakuv[a-z0-9]*|WhiteRev|BUYMORE|AsRequested|AlternativeToRequested|GEROV|Z0iDS3N|Chamele0n|4P|4Planet|AlteZachen|RePACKPOST)`;
-// Only the first of a run of suffixes can start the match, the rest would rescan the same run
-const cleanReleaseGroupExp = new RegExp(
-  `(?<!${cleanupSuffixPattern})(?:${cleanupSuffixPattern})+$`,
-  'i',
+const stripCleanupSuffixes = createSuffixRemover(
+  /(?:-(?:RP|1|NZBGeek|Obfuscated|Obfuscation|Scrambled|sample|Pre|postbot|xpost|Rakuv[a-z0-9]*|WhiteRev|BUYMORE|AsRequested|AlternativeToRequested|GEROV|Z0iDS3N|Chamele0n|4P|4Planet|AlteZachen|RePACKPOST))+/i,
 );
 // A `-TOKEN` that is release metadata rather than a group, from upstream's ReleaseGroupRegex
 const releaseMetadataPattern = String.raw`(?<!(?:HDTV|SDTV|WEB-(?:DL|Rip)|Blu-Ray|480p|576p|720p|1080p|2160p|DTS-(?:(?:HD(?:MA|HRA?)?|X|MA)\d?|ES)|VC-1|MPEG-2|E-AC|AC-3|(?:Half|\bH)-(?:SBS|OU)|Dual-Audio|-ES|-EN|-CAT|-ENG|-JAP|-GER|-FRA|-FRE|-ITA|-HDRip|\d{1,2}-bit|[ ._]\d{4}-\d{2}|-\d{2}|tmdb(?:id)?-\d+|tt\d{7,8}|[a-zA-Z]{3}-ENG))`;
 // The end is checked before the metadata, so a long token isn't compared at every length
 const releaseGroupPattern = (end: string): string =>
   String.raw`-(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)(?=${end})${releaseMetadataPattern}`;
-const releaseGroupRegexExp = new RegExp(
-  String.raw`${releaseGroupPattern(String.raw`\b|[-._ ]|$`)}(?:\b|[-._ ]|$)`,
-  'i',
-);
+const releaseGroupRegexExp = new RegExp(releaseGroupPattern(String.raw`\b|[-._ ]|$`), 'i');
 const titleWordExp = /\p{L}/u;
 const animeReleaseGroupExp =
   /^\[(?!REQ\])(?<subgroup>[^\s\]\r\n](?:[^\]\r\n]{0,318}[^\s\]\r\n])?)\](?:_|-|\s|\.)?/i;
@@ -31,7 +26,6 @@ const bracketedReleaseGroupExp =
   /(?<=[._ [])(?<releasegroup>Silence|afm72|Panda|Ghost|MONOLITH|Tigole|Joy|ImE|UTR|t3nzin|Anime Time|Project Angel|Hakata Ramen|HONE|GiLG|Vyndros|SEV|Garshasp|Kappa|Natty|RCVR|SAMPA|YOGI|r00t|EDGE2020|RZeroX|FreetheFish|Anna|Bandi|Qman|theincognito|HDO|DusIctv|DHD|CtrlHD|-ZR-|ADC|XZVN|RH|Kametsu|Celdra)(?=\]|\))/gi;
 // Everything up to an SxxEyy token is the series title, which can contain a group name
 const episodeTitlePrefixExp = /^.*?[-._ ]S\d+E\d+[-._ ]/i;
-const globalReleaseGroupExp = new RegExp(releaseGroupRegexExp.source, 'ig');
 // Same rejections as the generic regex, so `...1080p.WEB-DL` isn't group `DL`
 const simpleReleaseGroupSuffixExp = new RegExp(releaseGroupPattern('$'), 'i');
 const simpleExceptionReleaseGroups = new Set([
@@ -125,7 +119,7 @@ export function parseGroup(title: string, parsedTitle?: string): string | null {
   trimmed = simplifyTitle(trimmed).replaceAll(camSourceExp, '');
   trimmed = stripCleanupSuffixes(trimmed);
 
-  return matchGenericReleaseGroup(trimmed);
+  return releaseGroupRegexExp.exec(trimmed)?.groups?.releasegroup ?? null;
 }
 
 const camSourceExp = /\b(?:CAM|SCREENER)\b/gi;
@@ -212,24 +206,4 @@ function isBracketTitle(releaseTitle: string, subgroup: string): boolean {
 function matchAnimeSubgroup(title: string): string | null {
   const animeResult = animeReleaseGroupExp.exec(title);
   return animeResult?.groups?.subgroup ?? null;
-}
-
-function stripCleanupSuffixes(title: string): string {
-  return title.replace(cleanReleaseGroupExp, '');
-}
-
-function matchGenericReleaseGroup(title: string): string | null {
-  globalReleaseGroupExp.lastIndex = 0;
-
-  for (const result of title.matchAll(globalReleaseGroupExp)) {
-    if (!result?.groups) {
-      continue;
-    }
-
-    const group = result.groups.releasegroup ?? '';
-
-    return group;
-  }
-
-  return null;
 }
