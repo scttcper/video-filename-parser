@@ -57,7 +57,7 @@ const audioCodecPatterns: readonly AudioCodecPattern[] = [
   { name: 'dts', codec: AudioCodec.DTS, regex: withChannels('DTS') },
   { name: 'aac', codec: AudioCodec.AAC, regex: withChannels('AAC') },
   { name: 'flac', codec: AudioCodec.FLAC, regex: withChannels('FLAC') },
-  { name: 'mp3', codec: AudioCodec.MP3, regex: /\b(?:LAME(?:\d)+-?(?:\d)+|mp3)\b/i },
+  { name: 'mp3', codec: AudioCodec.MP3, regex: /\b(?:LAME\d+(?:-\d+|(?<=\d\d))|mp3)\b/i },
   { name: 'mp2', codec: AudioCodec.MP2, regex: /\bmp2\b/i },
   { name: 'lpcm', codec: AudioCodec.LPCM, regex: withChannels('LPCM') },
   { name: 'pcm', codec: AudioCodec.PCM, regex: withChannels('PCM') },

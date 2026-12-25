@@ -1,4 +1,5 @@
 import { removeFileExtension } from '../extensions.js';
+import { replaceLineBreaks } from '../utils.js';
 import { hasWebsitePrefix } from '../website.js';
 
 import { getFirstTitleBoundaryPosition } from './boundaries.js';
@@ -12,23 +13,24 @@ const commonReleaseTitleYearExp =
 // German and TrueFrench tracker names put the language, sometimes with DL or AC3, right before the
 // year: Wolfgirl.German.2001.DVDRiP, Der.Film.German.DL.2011.1080p. Not The.Good.German.2006
 const trackerLanguageSuffixExp =
-  /(?<!(?:^|[-_. ])(?:Good|The)[-_. ]*)[-_. ]+(?:German|TrueFrench)(?:[-_. ]+(?:[DM]L|LD|MD|AC3|DTS|DD|AAC|Dubbed|Synced|Subbed|SUBFIX|UNCUT|UNRATED|EXTENDED|THEATRICAL|REMASTERED|DOKU|DOCU|iNTERNAL))*$/i;
+  /(?<![-_. ])(?<!(?:^|[-_. ])(?:Good|The))[-_. ]+(?:German|TrueFrench)(?:[-_. ]+(?:[DM]L|LD|MD|AC3|DTS|DD|AAC|Dubbed|Synced|Subbed|SUBFIX|UNCUT|UNRATED|EXTENDED|THEATRICAL|REMASTERED|DOKU|DOCU|iNTERNAL))*$/i;
 
 // Leading [REQ], [Group] or tracker tags, from Radarr's RequestInfoRegex
 const requestInfoPrefixExp = /^(?:\[[^\]\r\n]+\][-_. ]*)+/;
-const akaExp = / +A\.K\.A\. +/gi;
+const akaExp = /(?<! ) +A\.K\.A\. +/gi;
 // Brackets left empty once quality tokens are stripped: Movie Name [1080p] -> Movie Name []
-const emptyBracketsExp = /[-_. ]*(?:\[[-_. ]*\]|\([-_. ]*\))/g;
+const emptyBracketsExp = /(?<![-_. ])[-_. ]*(?:\[[-_. ]*\]|\([-_. ]*\))/g;
 // Folder names with the year first: (1995) Movie Name
 const yearFirstFolderExp = /^[([](?<year>(?:19|20)\d{2})[)\]][-_. ]+(?<title>[^\r\n]+)$/;
 const yearExp = /^\d{4}$/;
 const titleWordExp = /\p{L}/u;
-// A bracket left open when a title is cut at its first quality token: Movie Name [1080p
-const unclosedBracketExp = /[-_. ]*[[(][^\])]*$/;
-// Where a title without a year runs into its first [tag]
-const firstTagExp = /(?<=[^\s[\]])[-_. ]*\[/;
+const openBracketExp = /(?<![-_. ])[-_. ]*[[(]/;
+// Where a title without a year runs into its first [tag]. Separators in front of it are cut too,
+// from the first one that follows a separator when the run itself starts after a bracket.
+const firstTagExp = /(?:(?<=[^-_.\s[\]])|(?<=(?<![-_. ]) *[-_.]))[-_. ]*\[/;
 
-export function parseTitleAndYear(title: string): TitleAndYear {
+export function parseTitleAndYear(name: string): TitleAndYear {
+  const title = replaceLineBreaks(name);
   const commonRelease = parseCommonReleaseTitleYear(title);
   if (commonRelease !== null) {
     return commonRelease;
@@ -58,7 +60,7 @@ export function parseTitleAndYear(title: string): TitleAndYear {
   const firstPosition = getFirstTitleBoundaryPosition(title);
   if (firstPosition !== null) {
     return {
-      title: cleanMovieTitle(title.slice(0, firstPosition).replace(unclosedBracketExp, '')) ?? '',
+      title: cleanMovieTitle(removeUnclosedBracket(title.slice(0, firstPosition))) ?? '',
       year: null,
     };
   }
@@ -67,6 +69,13 @@ export function parseTitleAndYear(title: string): TitleAndYear {
   const tagIndex = bareTitle.search(firstTagExp);
   const untaggedTitle = tagIndex > 0 ? bareTitle.slice(0, tagIndex) : bareTitle;
   return { title: cleanMovieTitle(untaggedTitle) || bareTitle, year: null };
+}
+
+// A bracket left open when a title is cut at its first quality token: Movie Name [1080p
+function removeUnclosedBracket(title: string): string {
+  const start = Math.max(title.lastIndexOf(']'), title.lastIndexOf(')')) + 1;
+  const index = title.slice(start).search(openBracketExp);
+  return index === -1 ? title : title.slice(0, start + index);
 }
 
 function cleanMovieTitle(title: string): string | null {

@@ -1,3 +1,13 @@
+const lineBreakExp = /[\r\n\p{Zl}\p{Zp}]/gu;
+
+/**
+ * A name is one line. A stray line break would make every pattern that reads to the end of the name
+ * fail and backtrack.
+ */
+export function replaceLineBreaks(name: string): string {
+  return name.replaceAll(lineBreakExp, ' ');
+}
+
 export function removeEmpty<T extends object>(obj: T): T {
   const result: Partial<T> = {};
 

@@ -1,5 +1,6 @@
 import { removeFileExtension } from '../extensions.js';
 import { removeTrackerTags, simplifyTitle } from '../title/cleanup.js';
+import { replaceLineBreaks } from '../utils.js';
 
 import {
   normalizeSixDigitAirDate,
@@ -42,7 +43,7 @@ export function parseSeason(title: string): Season | null {
     return null;
   }
 
-  let substituted = title;
+  let substituted = replaceLineBreaks(title);
   for (const [exp, replacement] of preSubstitutions) {
     substituted = substituted.replace(exp, replacement);
   }
