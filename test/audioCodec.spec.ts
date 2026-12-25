@@ -54,6 +54,8 @@ const audioCodecCases: Array<[string, ReturnType<typeof parseAudioCodec>]> = [
   ['Movie.Title.2024.1080p.WEB.Opus.x265-GROUP', { codec: AudioCodec.OPUS, source: 'Opus' }],
   ['Movie.Title.2024.1080p.WEB.Vorbis.x265-GROUP', { codec: AudioCodec.VORBIS, source: 'Vorbis' }],
   ['Movie.Title.2024.DVDRip.LAME3-99.XviD-GROUP', { codec: AudioCodec.MP3, source: 'LAME3-99' }],
+  ['Movie.Title.2024.DVDRip.LAME399.XviD-GROUP', { codec: AudioCodec.MP3, source: 'LAME399' }],
+  ['Movie.Title.2024.DVDRip.LAME3.XviD-GROUP', {}],
   ['Movie.Title.2024.DVDRip.MP2.XviD-GROUP', { codec: AudioCodec.MP2, source: 'MP2' }],
   ['Movie.Title.2024.1080p.BluRay.DTS.X.x264-GROUP', { codec: AudioCodec.DTSHD, source: 'DTS.X' }],
   ['Movie.Title.2024.1080p.BluRay.DTS:X.x264-GROUP', { codec: AudioCodec.DTSHD, source: 'DTS:X' }],

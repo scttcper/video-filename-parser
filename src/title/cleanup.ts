@@ -1,12 +1,13 @@
 import { Language } from '../language.js';
 import { webdlExp } from '../source.js';
+import { createSuffixRemover } from '../utils.js';
 import { codecExp } from '../videoCodec.js';
 import { cleanTorrentSuffixExp, websitePostfixExp, websitePrefixExp } from '../website.js';
 
 import { sceneReleaseTagExp } from './boundaries.js';
 
 const resolutionOrCodecDetailsExp =
-  /\s*(?:480[ip]|576[ip]|720[ip]|1080[ip]|2160[ip]|HVEC|[xh][\W_]?26[45]|DD\W?5\W1|[<>?*:|]|848x480|1280x720|1920x1080)((8|10)b(it))?/i;
+  /(?<!\s)\s*(?:480[ip]|576[ip]|720[ip]|1080[ip]|2160[ip]|HVEC|[xh][\W_]?26[45]|DD\W?5\W1|[<>?*:|]|848x480|1280x720|1920x1080)((8|10)b(it))?/i;
 const cleanTorrentPrefixRegex = /^\[(?:REQ)\]/i;
 /**
  * Used to help cleanup releases that often emit the year title.SCR-group. No Cam or Screener, they
@@ -126,71 +127,72 @@ export function simplifyTitle(title: string): string {
 
 // Special and Anniversary are only an edition in front of Cut, Edition or Version, on their own
 // they are title words: The.Special, Happy.Anniversary
-const editionMarkerPattern = String.raw`(?:(?:(?:Recut|Extended|Ultimate)[-_. ']*)?(?:(?:Director|Collector)[-_. ']*s?[-_. ']*(?:Cut|Edition|Version)|Theatrical|The[-_. ']*Uncut|DC|Ultimate|(?:Final|Rouge|Assembly|Imperial|Diamond|Signature|Hunter|Rekall|Special|Anniversary)(?=[-_. ']*(?:Cut|Edition|Version))|Extended|Despecialized|unrated|\d{2,3}(?:th)?[-_. ']*Anniversary)(?:[-_. ']*(?:Cut|Edition|Version))?(?:[-_. ']*(?:Extended|Uncensored|Remastered|Unrated|Uncut|IMAX|Fan[-_. ']*Edit))?|(?:Uncensored|Remastered|Unrated|Uncut|Open[-_. ']?Matte|IMAX|Fan[-_. ']*Edit|Edition|Restored|[234]in1)){1,3}`;
+const editionMarkerPattern = String.raw`(?:(?:(?:Recut|Extended|Ultimate)[-_. ']*)?(?:(?:Director|Collector)[-_. ']*(?:s[-_. ']*)?(?:Cut|Edition|Version)|Theatrical|The[-_. ']*Uncut|DC|Ultimate|\d{2,3}(?:th)?[-_. ']*Anniversary|(?:Final|Rouge|Assembly|Imperial|Diamond|Signature|Hunter|Rekall|Special|Anniversary)(?=[-_. ']*(?:Cut|Edition|Version))|Extended|Despecialized|unrated)(?:[-_. ']*(?:Cut|Edition|Version))?(?:[-_. ']*(?:Extended|Uncensored|Remastered|Unrated|Uncut|IMAX|Fan[-_. ']*Edit))?|(?:Uncensored|Remastered|Unrated|Uncut|Open[-_. ']?Matte|IMAX|Fan[-_. ']*Edit|Edition|Restored|[234]in1)){1,3}`;
 const trailingLanguageMarkerPattern = String.raw`(?:${Object.values(Language).join('|')}|TRUE.?FRENCH|videomann|SUBFRENCH|PLDUB|MULTI)`;
-// Each suffix separator run must start where the run starts (lookbehind), otherwise a long run of
-// separators or brackets is retried from every position inside it
-const editionSuffixExp = new RegExp(
-  String.raw`(?:^|(?<![-_. '([])[-_. '([]+)${editionMarkerPattern}(?:[-_. ']+${trailingLanguageMarkerPattern})*[-_. ')\]]*$`,
-  'i',
-);
 const releaseBoundaryExp = new RegExp(
-  String.raw`[-_. ']+(?:${commonSourceMarkerExp.source}|${webdlExp.source}|${codecExp.source})`,
+  String.raw`(?<![-_. '])[-_. ']+(?:${commonSourceMarkerExp.source}|${webdlExp.source}|${codecExp.source})`,
   'i',
 );
-// No [ inside the brackets, so a run of [ fails at each one instead of scanning to the end
-const requestInfoSuffixExp = /(?:^|(?<![-_. '])[-_. ']+)\[[^[\]\r\n]+\][-_. ']*$/i;
-const languageMarkerSuffixExp = /\b(TRUE.?FRENCH|videomann|SUBFRENCH|PLDUB|MULTI)\b[-_. ']*$/i;
-const languageNameSuffixExp = new RegExp(
-  String.raw`(?:^|(?<![-_. '])[-_. ']+)(?:${Object.values(Language)
-    .map(l => l.toUpperCase())
-    .join('|')})[-_. ']*$`,
+
+const removeEdition = createSuffixRemover(
+  new RegExp(
+    String.raw`(?:^|[-_. '([]+)${editionMarkerPattern}(?:[-_. ']+${trailingLanguageMarkerPattern})*[-_. ')\]]*`,
+    'i',
+  ),
+);
+const removeRequestInfo = createSuffixRemover(/(?:^|[-_. ']+)\[[^[\]\r\n]+\][-_. ']*/);
+const removeLanguageMarker = createSuffixRemover(
+  /\b(?:TRUE.?FRENCH|videomann|SUBFRENCH|PLDUB|MULTI)\b[-_. ']*/i,
+);
+const removeLanguageName = createSuffixRemover(
+  new RegExp(
+    String.raw`(?:^|[-_. ']+)(?:${Object.values(Language)
+      .map(l => l.toUpperCase())
+      .join('|')})[-_. ']*`,
+  ),
 );
 // Flags that are never the last word of a title, so any case counts: release names often get the
 // case wrong. Words that are both (Real, Complete, Dual) stay case-sensitive in sceneReleaseTagExp.
-export const sceneFlagSuffixExp: RegExp =
-  /(?:^|(?<![-_. '])[-_. ']+)(?:PROPER|REPACK\d?|RERIP\d?|READ.NFO|INTERNAL|DIRFIX|NFOFIX|SUBBED)(?:[-_. ']+(?:PROPER|REPACK\d?|RERIP\d?|READ.NFO|INTERNAL|DIRFIX|NFOFIX|SUBBED))*[-_. ']*$/i;
+const sceneFlag = String.raw`(?:PROPER|REPACK\d?|RERIP\d?|READ.NFO|INTERNAL|DIRFIX|NFOFIX|SUBBED)`;
+export const removeSceneFlags: (title: string) => string = createSuffixRemover(
+  new RegExp(String.raw`(?:^|[-_. ']+)${sceneFlag}(?:[-_. ']+${sceneFlag})*[-_. ']*`, 'i'),
+);
 const titleContentExp = /[a-z0-9]/i;
 export const articleOnlyExp: RegExp = /^[-_. ']*(?:the|an?)[-_. ']*$/i;
 const lowerCaseLetterExp = /\p{Ll}/u;
 
-const trailingMetadataSuffixExps = [
-  requestInfoSuffixExp,
-  languageMarkerSuffixExp,
-  languageNameSuffixExp,
-  sceneFlagSuffixExp,
-  editionSuffixExp,
+const trailingMetadataRemovers = [
+  removeRequestInfo,
+  removeLanguageMarker,
+  removeLanguageName,
+  removeSceneFlags,
+  removeEdition,
 ];
-
-function removeTitleSuffix(title: string, suffixExp: RegExp): string {
-  suffixExp.lastIndex = 0;
-  const cleanedTitle = title.replace(suffixExp, '');
-  // Metadata never leaves a title empty or as a lone article: The.Final.Cut is not "The"
-  return titleContentExp.test(cleanedTitle) && !articleOnlyExp.test(cleanedTitle)
-    ? cleanedTitle
-    : title;
-}
 
 // Release metadata should only trim the right edge. Title words that look like
 // metadata, such as "Collector" or "Real", must survive inside the title.
 function trimTrailingReleaseMetadata(title: string): string {
   let trimmedTitle = title.trim();
-  let removedSuffix = true;
 
-  while (removedSuffix) {
-    removedSuffix = false;
-
-    for (const suffixExp of trailingMetadataSuffixExps) {
-      const cleanedTitle = removeTitleSuffix(trimmedTitle, suffixExp).trim();
-      if (cleanedTitle !== trimmedTitle) {
-        trimmedTitle = cleanedTitle;
-        removedSuffix = true;
+  for (;;) {
+    const previous = trimmedTitle;
+    for (const removeSuffix of trailingMetadataRemovers) {
+      const shorter = removeSuffix(trimmedTitle);
+      // Metadata never leaves a title empty or as a lone article: The.Final.Cut is not "The"
+      if (
+        shorter !== trimmedTitle &&
+        titleContentExp.test(shorter) &&
+        !articleOnlyExp.test(shorter)
+      ) {
+        trimmedTitle = shorter.trimEnd();
         break;
       }
     }
-  }
 
-  return trimmedTitle;
+    if (trimmedTitle === previous) {
+      return trimmedTitle;
+    }
+  }
 }
 
 // Handles full release strings passed directly into the title cleaner. This is

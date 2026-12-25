@@ -234,6 +234,8 @@ const sonarrPatternCases: Array<[string, Partial<Season>]> = [
     "It's a Series Title.E56.190121.720p-NEXT.mp4",
     { seriesTitle: "It's a Series Title", seasons: [1], episodeNumbers: [56] },
   ],
+  ['Name.E56.190121.720p-F1RST.mkv', { seriesTitle: 'Name', seasons: [1], episodeNumbers: [56] }],
+  ['Name.E56.190121.720p-Group.mkv', { seriesTitle: 'Name E56', airDate: new Date(2019, 0, 21) }],
   // Spanish tracker releases
   [
     'Series Title - Temporada 2 [HDTV 720p][Cap.201][AC3 5.1 Castellano][www.pctnew.com]',
@@ -317,6 +319,20 @@ const sonarrPatternCases: Array<[string, Partial<Season>]> = [
     { seriesTitle: 'Titles', seasons: [6], episodeNumbers: [1] },
   ],
   // Anime absolute numbers
+  [
+    '[G] Show 10.5 S01E02.mkv',
+    { seriesTitle: 'Show', seasons: [1], episodeNumbers: [10.5], isSpecial: true },
+  ],
+  ['[G] Show 10.16-27.mkv', { seriesTitle: 'Show', seasons: [16], episodeNumbers: [10] }],
+  ['[G] Show 10-12 1x05.mkv', { seriesTitle: 'Show', seasons: [1], episodeNumbers: [10, 11, 12] }],
+  [
+    '[G] Show 10.12.5 S01E02.mkv',
+    { seriesTitle: 'Show 10 12 5', seasons: [1], episodeNumbers: [2] },
+  ],
+  [
+    '[G] Show 01 02 Part 3 103 S01E03',
+    { seriesTitle: 'Show 01 02 Part 3', seasons: [1], episodeNumbers: [103] },
+  ],
   [
     '[HatSubs] One Series 1017-1088 (WEB 1080p)',
     { seriesTitle: 'One Series', episodeNumbers: range(1017, 1088) },
@@ -436,6 +452,9 @@ const remainderCases: Array<[string, string, number[], number[], string]> = [
   ['Show.S01E05.Episode.Title.German.x264-GRP.mkv', 'Show', [1], [5], 'Episode Title'],
   // Doubled separators in the name itself aren't a removed tag
   ['Show.S01E05..The.Pilot.mkv', 'Show', [1], [5], 'The Pilot'],
+  ['Show.S01E05.The.Pilot---.mkv', 'Show', [1], [5], 'The Pilot'],
+  ['Show.S01E05.The.Pilot [Web][MKV] [Group].mkv', 'Show', [1], [5], 'The Pilot'],
+  ['Show 1x01--e02 [info] Episode Title', 'Show', [1], [1, 2], '[info] Episode Title'],
   ['Show.S01E05.:.The.Pilot.mkv', 'Show', [1], [5], 'The Pilot'],
   ['Show.S01E05..Speaking.French.mkv', 'Show', [1], [5], 'Speaking French'],
   ['Show.S01E05.Speaking.French..Part.2.mkv', 'Show', [1], [5], 'Speaking French'],

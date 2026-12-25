@@ -301,6 +301,11 @@ const radarrCases: Array<[string, { title: string; year: string | null }]> = [
   ['(1995) Movie Name (1080p)', { title: 'Movie Name', year: '1995' }],
   // A bracket that is the title itself isn't a request tag
   ['[REC] 2 (2009) 1080p BluRay', { title: '[REC] 2', year: '2009' }],
+  ['[Team] Filmv2 [AB12CD34].mkv', { title: 'Film', year: null }],
+  ['[Team] Film (BD) [ABCDEF12].mkv', { title: 'Film', year: null }],
+  ['[Team] Film [BD] [ABCDEF12].mkv', { title: 'Film', year: null }],
+  ['MOVIE.LIMITED.Movie.LIMITED.720p', { title: 'MOVIE LIMITED Movie', year: null }],
+  ['Movie.Title.2010.German.DL.2019', { title: 'Movie Title', year: '2010' }],
   [
     '[Jumonji-Giri]_[F-B]_Series_Title_Ep04_(0b0e2c10).mkv',
     { title: 'Series Title Ep04 (0b0e2c10)', year: null },
