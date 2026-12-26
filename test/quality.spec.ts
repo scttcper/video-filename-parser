@@ -55,6 +55,8 @@ const realCases: Array<[string, number]> = [
   ['[DeadFish] Barakamon - 01v3 [720p][AAC]', 0],
   ['[DeadFish] Momo Kyun Sword - 01v4 [720p][AAC]', 0],
   ['The Real Housewives of Some Place - S01E01 - Why are we doing this?', 0],
+  ['Chuck_S03E17_REAL_PROPER_720p_HDTV_x264-ORENJI-RP', 1],
+  ['Chuck_S03E17_real_proper_720p_HDTV_x264-ORENJI-RP', 0],
 ];
 
 for (const [title, result] of realCases) {

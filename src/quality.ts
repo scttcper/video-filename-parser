@@ -160,8 +160,9 @@ export function parseQualityModifyers(title: string): Revision {
   };
 
   let realCount = 0;
-  // use non normalized title to prevent insensitive REAL matching
-  while (realGlobalExp.test(title)) {
+  // Keep the case so only an upper case REAL counts, but split on underscores like the other tags
+  const realTitle = title.trim().replaceAll('_', ' ');
+  while (realGlobalExp.test(realTitle)) {
     realCount += 1;
   }
 
