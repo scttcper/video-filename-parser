@@ -152,7 +152,8 @@ function findVersion(title: string): number | undefined {
 }
 
 export function parseQualityModifyers(title: string): Revision {
-  const normalizedTitle = title.trim().replaceAll('_', ' ').trim().toLowerCase();
+  const realTitle = title.replaceAll('_', ' ').trim();
+  const normalizedTitle = realTitle.toLowerCase();
 
   const result: Revision = {
     version: findVersion(normalizedTitle) ?? 1,
@@ -160,8 +161,6 @@ export function parseQualityModifyers(title: string): Revision {
   };
 
   let realCount = 0;
-  // Keep the case so only an upper case REAL counts, but split on underscores like the other tags
-  const realTitle = title.trim().replaceAll('_', ' ');
   while (realGlobalExp.test(realTitle)) {
     realCount += 1;
   }
