@@ -152,7 +152,8 @@ function findVersion(title: string): number | undefined {
 }
 
 export function parseQualityModifyers(title: string): Revision {
-  const normalizedTitle = title.trim().replaceAll('_', ' ').trim().toLowerCase();
+  const realTitle = title.replaceAll('_', ' ').trim();
+  const normalizedTitle = realTitle.toLowerCase();
 
   const result: Revision = {
     version: findVersion(normalizedTitle) ?? 1,
@@ -160,8 +161,7 @@ export function parseQualityModifyers(title: string): Revision {
   };
 
   let realCount = 0;
-  // use non normalized title to prevent insensitive REAL matching
-  while (realGlobalExp.test(title)) {
+  while (realGlobalExp.test(realTitle)) {
     realCount += 1;
   }
 
