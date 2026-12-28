@@ -188,9 +188,11 @@ export const seasonPatterns: SeasonPattern[] = [
     'anime-absolute-ep-range',
     /^(?:\[(?<subgroup>[^\]\r\n]+)\][-_. ]?)?(?<title>[^\r\n](?:[^\r\n]*?[^_.\s])??)[_.\s]+(?:e|ep)(?<absoluteepisode>\d{2,3}(\.\d{1,2})?)-(?<absoluteepisode1>(?<!\d)\d{1,2}(\.\d{1,2})?(?!\d|-))[^\r\n]*(?:$|\.)/i,
   ),
+  // Not after a season word, those are seasons or the episodes of a season: Season 01-07 or
+  // Season 01 Episode 05-06
   absoluteEpisode(
     'anime-absolute-number-range',
-    /^(?:\[(?<subgroup>[^\]\r\n]+)\][-_. ]?)?(?<title>[^\r\n](?:[^\r\n]*?[^_. \r\n])??)[_. ]+(?<absoluteepisode>(?<!\d)\d{1,2}(\.\d{1,2})?(?!\d))-(?<absoluteepisode1>(?<!\d)\d{1,2}(\.\d{1,2})?(?!\d|-))[-_. ]*(?<hash>\[\w{8}\])?(?:$|\.)?/i,
+    /^(?:\[(?<subgroup>[^\]\r\n]+)\][-_. ]?)?(?<title>[^\r\n](?:[^\r\n]*?[^_. \r\n])??)[_. ]+(?<!\b(?:Seasons?|Saison|Stagione)[_. ]{1,3}(?:\d{1,2}[-_. ]{1,3}Episode[_. ]{1,3})?)(?<absoluteepisode>(?<!\d)\d{1,2}(\.\d{1,2})?(?!\d))-(?<absoluteepisode1>(?<!\d)\d{1,2}(\.\d{1,2})?(?!\d|-))[-_. ]*(?<hash>\[\w{8}\])?(?:$|\.)?/i,
   ),
   absoluteEpisode(
     'anime-title-absolute-hash',
@@ -226,11 +228,12 @@ export const seasonPatterns: SeasonPattern[] = [
     'season-dot-episode',
     /^(?<title>[^\r\n](?:[^\r\n]*?[a-z\d()[!])??)[^a-z\d()[!]+S(?<season>(?<!\d)\d{2}(?!\d))\.(?<episode>\d{2,3}(?!\d))(?:[-_. ]|$)/i,
   ),
-  // S01-S04, S01 - S04, Season 01 - Season 07. A 3 character gap needs a hyphen and a season can't
-  // be followed by .1 (5.1 audio), runs of dots are left behind when quality tokens are stripped.
+  // S01-S04, S01 - S04, Season 01 - Season 07, Seasons 1-7. A 3 character gap needs a
+  // hyphen and a season can't be followed by .1 (5.1 audio), runs of dots are left behind when
+  // quality tokens are stripped.
   seasonPack(
     'multi-season-pack',
-    /^(?<title>[^\r\n](?:[^\r\n]*?(?:(?=Complete Series)|[^-_. \r\n]))??)(?:Complete Series)?[-_. ]+(?:S|(?:Season|Saison|Series|Stagione)[_. ])(?<season>(?<!\d)\d{1,2}(?!\d))(?:(?:[-_. ]|[-_. ]?-[-_. ]?)(?:S|(?:Season|Saison|Series|Stagione)[_. ])?(?<season1>(?<!\d)\d{1,2}(?!\d|\.\d|[a-z])))+/i,
+    /^(?<title>[^\r\n](?:[^\r\n]*?(?:(?=Complete Series)|[^-_. \r\n]))??)(?:Complete Series)?[-_. ]+(?:S|(?:Seasons?|Saison|Series|Stagione)[_. ])(?<season>(?<!\d)\d{1,2}(?!\d))(?:(?:[-_. ]|[-_. ]?-[-_. ]?)(?:S|(?:Season|Saison|Series|Stagione)[_. ])?(?<season1>(?<!\d)\d{1,2}(?!\d|\.\d|[a-z])))+/i,
   ),
   // Blu-ray/DVD disc rips: Monk.S03D04.DUAL.COMPLETE.BLURAY-iFPD is disc 4 of season 3
   partialSeason(

@@ -294,6 +294,34 @@ const sonarrPatternCases: Array<[string, Partial<Season>]> = [
     'Series Title Season 01 - Season 07 BluRay 1080p x264 REPACK -SacReD',
     { seriesTitle: 'Series Title', seasons: range(1, 7), isMultiSeason: true },
   ],
+  // A range after a season word is seasons, not absolute episodes
+  [
+    'Series Title Season 01-07 BluRay 1080p x264 REPACK -SacReD',
+    {
+      seriesTitle: 'Series Title',
+      seasons: range(1, 7),
+      episodeNumbers: [],
+      isMultiSeason: true,
+    },
+  ],
+  [
+    'Series.Title.Seasons.1-3.1080p.BluRay.x264-GRP',
+    {
+      seriesTitle: 'Series Title',
+      seasons: range(1, 3),
+      episodeNumbers: [],
+      isMultiSeason: true,
+    },
+  ],
+  [
+    'Series Title Season 01 Episode 05-06 720p',
+    { seriesTitle: 'Series Title', seasons: [1], episodeNumbers: [5, 6] },
+  ],
+  // Without a season it is still an absolute range
+  [
+    'Series Title Episode 05-06 720p',
+    { seriesTitle: 'Series Title Episode', seasons: [], episodeNumbers: [5, 6] },
+  ],
   [
     'Series Title Complete Series S01 S04 (1080p BluRay x265 HEVC 10bit AAC 5.1 Vyndros)',
     { seriesTitle: 'Series Title', seasons: range(1, 4), isMultiSeason: true },
