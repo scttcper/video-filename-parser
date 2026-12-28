@@ -314,10 +314,37 @@ const sonarrPatternCases: Array<[string, Partial<Season>]> = [
     },
   ],
   [
+    'Show_Seasons_1-3_1080p.mkv',
+    { seriesTitle: 'Show', seasons: [1, 2, 3], episodeNumbers: [], isMultiSeason: true },
+  ],
+  [
+    '[Group] Show_Season_01-07 [1080p]',
+    { seriesTitle: 'Show', seasons: range(1, 7), episodeNumbers: [], isMultiSeason: true },
+  ],
+  [
     'Series Title Season 01 Episode 05-06 720p',
     { seriesTitle: 'Series Title', seasons: [1], episodeNumbers: [5, 6] },
   ],
+  [
+    'Show.Saison.01.Episode.05-06.720p.mkv',
+    { seriesTitle: 'Show', seasons: [1], episodeNumbers: [5, 6], fullSeason: false },
+  ],
+  [
+    'Show.Season.01.Episode_05-06.720p.mkv',
+    { seriesTitle: 'Show', seasons: [1], episodeNumbers: [5, 6], fullSeason: false },
+  ],
+  [
+    'Show_Stagione_01_Episode_05-06.mkv',
+    { seriesTitle: 'Show', seasons: [1], episodeNumbers: [5, 6], fullSeason: false },
+  ],
+  [
+    '[Group] Show_Season_01_Episode_05-06 5.1 [1080p]',
+    { seriesTitle: 'Show', seasons: [1], episodeNumbers: [5, 6], fullSeason: false },
+  ],
+  // A separate number before the range doesn't start a season pack.
+  ['Show Season 1 05-06', { seasons: [], episodeNumbers: [5, 6], fullSeason: false }],
   // Without a season it is still an absolute range
+  ['Anime Series 01-07', { seriesTitle: 'Anime Series', seasons: [], episodeNumbers: range(1, 7) }],
   [
     'Series Title Episode 05-06 720p',
     { seriesTitle: 'Series Title Episode', seasons: [], episodeNumbers: [5, 6] },

@@ -51,6 +51,15 @@ const absoluteEpisode = (name: string, regex: RegExp, prefix?: RegExp): SeasonPa
   parse: parseAbsoluteEpisodeMatch,
 });
 
+// A 3 character gap needs a hyphen and a season can't be followed by .1 (5.1 audio).
+// Runs of dots are left behind when quality tokens are stripped.
+function multiSeasonPack(marker: RegExp): RegExp {
+  const title = String.raw`^(?:\[(?<subgroup>[^\]\r\n]+)\][-_. ]?)?(?<title>[^\r\n](?:[^\r\n]*?(?:(?=Complete Series)|[^-_. \r\n]))??)(?:Complete Series)?[-_. ]+`;
+  const first = String.raw`(?:${marker.source})(?<season>\d{1,2}(?!\d))`;
+  const rest = String.raw`(?:(?:[-_. ]|[-_. ]?-[-_. ]?)(?:S|(?:Season|Saison|Series|Stagione)[_. ])?(?<season1>\d{1,2}(?!\d|\.\d|[a-z])))+`;
+  return new RegExp(title + first + rest, 'i');
+}
+
 // A tag in front of the episode list can't satisfy a pattern that needs a tag after it.
 // Keep the original title for parsing the remainder, even if the search stops early.
 export function matchSeasonPattern(pattern: SeasonPattern, title: string): RegExpExecArray | null {
@@ -96,6 +105,16 @@ export const seasonPatterns: SeasonPattern[] = [
   seasonEpisode(
     'single-episode-no-title',
     /^(?:S?(?<season>(?<!\d)(?:\d{1,2}|\d{4})(?!\d))(?:(?:[-_ ]?[ex])(?<episode>\d{2,3}(?!\d))))/i,
+  ),
+  // Explicit season words take precedence over absolute episode ranges, including
+  // Season 01 Episode 05-06 and Seasons 1-3.
+  seasonPack(
+    'season-word-range',
+    multiSeasonPack(/(?:Seasons?|Saison|Stagione)[_. ]+(?=\d{1,2}-\d)/),
+  ),
+  seasonEpisode(
+    'season-episode-words',
+    /^(?:\[(?<subgroup>[^\]\r\n]+)\][-_. ]?)?(?<title>(?:[^\r\n]*?[a-z\d()[])??)[^a-z\d()[]+(?:Season|Saison|Stagione)[\W_]*(?<season>\d{1,2})[\W_]+Episode[\W_]+(?<episode>\d{1,2}(?!\d))(?:(?:-|[_. ](?!\d\.\d(?!\d)))(?<episode1>\d{1,2}(?!\d)))*/i,
   ),
   absoluteEpisode(
     'anime-subgroup-title-episode-absolute',
@@ -188,11 +207,9 @@ export const seasonPatterns: SeasonPattern[] = [
     'anime-absolute-ep-range',
     /^(?:\[(?<subgroup>[^\]\r\n]+)\][-_. ]?)?(?<title>[^\r\n](?:[^\r\n]*?[^_.\s])??)[_.\s]+(?:e|ep)(?<absoluteepisode>\d{2,3}(\.\d{1,2})?)-(?<absoluteepisode1>(?<!\d)\d{1,2}(\.\d{1,2})?(?!\d|-))[^\r\n]*(?:$|\.)/i,
   ),
-  // Not after a season word, those are seasons or the episodes of a season: Season 01-07 or
-  // Season 01 Episode 05-06
   absoluteEpisode(
     'anime-absolute-number-range',
-    /^(?:\[(?<subgroup>[^\]\r\n]+)\][-_. ]?)?(?<title>[^\r\n](?:[^\r\n]*?[^_. \r\n])??)[_. ]+(?<!\b(?:Seasons?|Saison|Stagione)[_. ]{1,3}(?:\d{1,2}[-_. ]{1,3}Episode[_. ]{1,3})?)(?<absoluteepisode>(?<!\d)\d{1,2}(\.\d{1,2})?(?!\d))-(?<absoluteepisode1>(?<!\d)\d{1,2}(\.\d{1,2})?(?!\d|-))[-_. ]*(?<hash>\[\w{8}\])?(?:$|\.)?/i,
+    /^(?:\[(?<subgroup>[^\]\r\n]+)\][-_. ]?)?(?<title>[^\r\n](?:[^\r\n]*?[^_. \r\n])??)[_. ]+(?<absoluteepisode>(?<!\d)\d{1,2}(\.\d{1,2})?(?!\d))-(?<absoluteepisode1>(?<!\d)\d{1,2}(\.\d{1,2})?(?!\d|-))[-_. ]*(?<hash>\[\w{8}\])?(?:$|\.)?/i,
   ),
   absoluteEpisode(
     'anime-title-absolute-hash',
@@ -228,13 +245,8 @@ export const seasonPatterns: SeasonPattern[] = [
     'season-dot-episode',
     /^(?<title>[^\r\n](?:[^\r\n]*?[a-z\d()[!])??)[^a-z\d()[!]+S(?<season>(?<!\d)\d{2}(?!\d))\.(?<episode>\d{2,3}(?!\d))(?:[-_. ]|$)/i,
   ),
-  // S01-S04, S01 - S04, Season 01 - Season 07, Seasons 1-7. A 3 character gap needs a
-  // hyphen and a season can't be followed by .1 (5.1 audio), runs of dots are left behind when
-  // quality tokens are stripped.
-  seasonPack(
-    'multi-season-pack',
-    /^(?<title>[^\r\n](?:[^\r\n]*?(?:(?=Complete Series)|[^-_. \r\n]))??)(?:Complete Series)?[-_. ]+(?:S|(?:Seasons?|Saison|Series|Stagione)[_. ])(?<season>(?<!\d)\d{1,2}(?!\d))(?:(?:[-_. ]|[-_. ]?-[-_. ]?)(?:S|(?:Season|Saison|Series|Stagione)[_. ])?(?<season1>(?<!\d)\d{1,2}(?!\d|\.\d|[a-z])))+/i,
-  ),
+  // S01-S04, Season 01 - Season 07. Series can end an anime title, so try it here.
+  seasonPack('multi-season-pack', multiSeasonPack(/S|(?:Seasons?|Saison|Series|Stagione)[_. ]/)),
   // Blu-ray/DVD disc rips: Monk.S03D04.DUAL.COMPLETE.BLURAY-iFPD is disc 4 of season 3
   partialSeason(
     'season-disc-pack',
@@ -292,10 +304,6 @@ export const seasonPatterns: SeasonPattern[] = [
   seasonEpisode(
     'miniseries-x-of-y',
     /^(?<title>[^\r\n](?:[^\r\n]*?\w)??)(?:\W+(?:(?<episode>(?<!\d)\d{1,2}(?!\d))of\d+)+)/i,
-  ),
-  seasonEpisode(
-    'season-episode-words',
-    /^(?<title>(?:[^\r\n]*?[a-z\d()[])??)[^a-z\d()[]+(?:\W?Season\W?)(?<season>(?<!\d)\d{1,2}(?!\d))[\W_]+(?:Episode\W)[-_. ]?(?<episode>(?<!\d)\d{1,2}(?!\d))(?:[-_. ]?(?<episode1>(?<!\d)\d{1,2}(?!\d)))*/i,
   ),
   seasonEpisode(
     'multi-episode-square-brackets',
