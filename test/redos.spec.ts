@@ -71,6 +71,7 @@ const longNames: Array<[string, string]> = [
   ['numbers after a hash', `Show [ABCDEF12].${'.01'.repeat(12_000)}!`],
   ['episodes before a tag', `Show.${'S01E02.'.repeat(5000)}[Group]`],
   ['episode labels', `[a] b ${'E100 '.repeat(2000)}\n!`],
+  ['season and episode words', `Show_${'Season_01_Episode_'.repeat(2000)}!`],
   ['release suffixes', `${'-1'.repeat(5000)}!`],
   ['edition tags', `Movie${'.Extended'.repeat(5000)}`],
   ['language tags', `Movie${'.GERMAN'.repeat(6000)}`],
