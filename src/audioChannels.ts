@@ -23,10 +23,12 @@ export function parseAudioChannels(title: string): { channels?: Channels; source
     return {};
   }
 
+  // An underscore is a word character, so \b would not see the edges of channels between underscores
+  const normalizedTitle = title.replaceAll('_', ' ');
   for (const { channels, regex } of channelPatterns) {
-    const match = regex.exec(title);
+    const match = regex.exec(normalizedTitle);
     if (match) {
-      return { channels, source: match[0] };
+      return { channels, source: title.slice(match.index, match.index + match[0].length) };
     }
   }
   return {};
