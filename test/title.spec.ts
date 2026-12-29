@@ -345,3 +345,10 @@ it('ends a title without a year at Dolby Vision', () => {
     year: null,
   });
 });
+
+it.each([
+  ['The.Monolith.1080p.BluRay.Mono.x264-GRP', 'The Monolith'],
+  ['THE.WEDDING.SINGER.1080p.BluRay.DD.5.1.x264-GRP', 'THE WEDDING SINGER'],
+])('does not end the title "%s" at a tag inside a word', (name, title) => {
+  expect(parseTitleAndYear(name)).toMatchObject({ title });
+});

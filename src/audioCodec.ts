@@ -65,13 +65,20 @@ const audioCodecPatterns: readonly AudioCodecPattern[] = [
   { name: 'vorbis', codec: AudioCodec.VORBIS, regex: /\bVorbis\b/i },
 ];
 
-export function parseAudioCodec(title: string): { codec?: AudioCodec; source?: string } {
+export function findAudioCodec(
+  title: string,
+): { codec: AudioCodec; source: string; index: number } | undefined {
   for (const { codec, regex } of audioCodecPatterns) {
     const result = regex.exec(title);
     if (result) {
-      return { codec, source: result[0] };
+      return { codec, source: result[0], index: result.index };
     }
   }
 
-  return {};
+  return undefined;
+}
+
+export function parseAudioCodec(title: string): { codec?: AudioCodec; source?: string } {
+  const found = findAudioCodec(title);
+  return found ? { codec: found.codec, source: found.source } : {};
 }

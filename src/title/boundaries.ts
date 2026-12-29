@@ -1,21 +1,23 @@
-import { parseAudioChannels } from '../audioChannels.js';
-import { parseAudioCodec } from '../audioCodec.js';
+import { findAudioChannels } from '../audioChannels.js';
+import { findAudioCodec } from '../audioCodec.js';
 import { getLanguageAliasTokens, Language } from '../language.js';
-import { findFirstResolutionToken } from '../resolution.js';
-import { parseVideoCodec } from '../videoCodec.js';
+import { findFirstResolutionIndex } from '../resolution.js';
+import { findVideoCodec } from '../videoCodec.js';
 
 import { articleOnlyExp } from './cleanup.js';
 
 interface TitleBoundaryParser {
   name: string;
-  parse: (title: string) => string | undefined;
+  // Where the token starts. Not the token itself, its text can also be inside a title word: the DD
+  // of DD.5.1 in Wedding
+  find: (title: string) => number | undefined;
 }
 
 const titleBoundaryParsers: TitleBoundaryParser[] = [
-  { name: 'resolution', parse: findFirstResolutionToken },
-  { name: 'audio-codec', parse: title => parseAudioCodec(title).source },
-  { name: 'audio-channels', parse: title => parseAudioChannels(title).source },
-  { name: 'video-codec', parse: title => parseVideoCodec(title).source },
+  { name: 'resolution', find: findFirstResolutionIndex },
+  { name: 'audio-codec', find: title => findAudioCodec(title)?.index },
+  { name: 'audio-channels', find: title => findAudioChannels(title)?.index },
+  { name: 'video-codec', find: title => findVideoCodec(title)?.index },
 ];
 
 // Scene tags that end a title with no year, or an episode title. Case-sensitive so title words
@@ -72,9 +74,7 @@ function isReleaseLanguageSpelling(word: string, titleBefore: string): boolean {
 }
 
 export function getFirstTitleBoundaryPosition(title: string): number | null {
-  const positions = titleBoundaryParsers
-    .map(({ parse }) => parse(title))
-    .map(source => (source ? title.indexOf(source) : -1));
+  const positions = titleBoundaryParsers.map(({ find }) => find(title) ?? -1);
   const wordTagPositions = [
     title.search(sceneReleaseTagExp),
     title.search(releaseTagExp),

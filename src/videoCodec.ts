@@ -28,13 +28,20 @@ export const codecExp: RegExp = new RegExp(
   'i',
 );
 
-export function parseVideoCodec(title: string): { codec?: VideoCodec; source?: string } {
+export function findVideoCodec(
+  title: string,
+): { codec: VideoCodec; source: string; index: number } | undefined {
   for (const { codec, regex } of codecPatterns) {
     const match = regex.exec(title);
     if (match) {
-      return { codec, source: match[0] };
+      return { codec, source: match[0], index: match.index };
     }
   }
 
-  return {};
+  return undefined;
+}
+
+export function parseVideoCodec(title: string): { codec?: VideoCodec; source?: string } {
+  const found = findVideoCodec(title);
+  return found ? { codec: found.codec, source: found.source } : {};
 }
