@@ -323,6 +323,13 @@ const movieCases: Array<[string, any]> = [
     },
   ],
   [
+    'Movie.Title.GER.POL.1080p.WEB-DL',
+    {
+      title: 'Movie Title',
+      languages: [Language.German, Language.Polish],
+    },
+  ],
+  [
     'Polish.Wedding.1998.1080p.WEB.H264-GROUP',
     {
       resolution: Resolution.R1080P,
