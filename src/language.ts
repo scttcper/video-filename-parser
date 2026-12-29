@@ -102,7 +102,10 @@ const languageAliasRules: Array<{ language: Language; aliases: string[] }> = [
   { language: Language.Russian, aliases: ['rus', 'ru', 'russian'] },
   { language: Language.Norwegian, aliases: ['norwegian'] },
   { language: Language.Hungarian, aliases: ['hun', 'hundub', 'hungarian'] },
-  { language: Language.Polish, aliases: ['pl', 'pldub', 'dubpl', 'pllek', 'lekpl', 'polish'] },
+  {
+    language: Language.Polish,
+    aliases: ['pl', 'pol', 'pldub', 'dubpl', 'pllek', 'lekpl', 'polish'],
+  },
   { language: Language.Dutch, aliases: ['nl', 'dutch'] },
   { language: Language.Hindi, aliases: ['hin', 'hindi'] },
   { language: Language.Tamil, aliases: ['tam', 'tamil'] },

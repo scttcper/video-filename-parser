@@ -30,6 +30,12 @@ const languageCases: Array<[string, Language[]]> = [
   ['Castle.2009.S01E14.Ukrainian.HDTV.XviD-LOL', [Language.Ukrainian]],
   ['Castle.2009.S01E14.Ukr.HDTV.XviD-LOL', [Language.Ukrainian]],
   ['Castle.2009.S01E14.Polish.HDTV.XviD-LOL', [Language.Polish]],
+  [
+    'Example.Title.1999.Cze.Pol.Jpn.2160p.BluRay.x265-GRP',
+    [Language.Japanese, Language.Czech, Language.Polish],
+  ],
+  ['Series.S01E03.Episode.Title.GER.POL.1080p.WEB-DL', [Language.German, Language.Polish]],
+  ['The.Incredible.Dr.Pol.1080p.WEB-DL', [Language.English]],
   ['Castle.2009.S01E14.Vietnamese.HDTV.XviD-LOL', [Language.Vietnamese]],
   ['Castle.2009.S01E14.Swedish.HDTV.XviD-LOL', [Language.Swedish]],
   ['Castle.2009.S01E14.Norwegian.HDTV.XviD-LOL', [Language.Norwegian]],
