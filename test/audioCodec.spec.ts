@@ -3,6 +3,12 @@ import { expect, it } from 'vitest';
 import { AudioCodec, parseAudioCodec } from '../src/index.js';
 
 const audioCodecCases: Array<[string, ReturnType<typeof parseAudioCodec>]> = [
+  ['Movie_2020_1080p_WEB-DL_DDP5.1_H.264-GRP', { codec: AudioCodec.EAC3, source: 'DDP5.1' }],
+  ['Movie_2020_1080p_BluRay_Dolby_Atmos_x264', { codec: AudioCodec.EAC3, source: 'Dolby_Atmos' }],
+  [
+    '[Coalgirls]_Durarara!!_01_(1920x1080_Blu-ray_FLAC)_[8370CB8F].mkv',
+    { codec: AudioCodec.FLAC, source: 'FLAC' },
+  ],
   [
     'Hannibal 2001 4K UHD Dolby Vision MP4 DD+5 1 H265-d3g',
     { codec: AudioCodec.EAC3, source: 'DD+' },
