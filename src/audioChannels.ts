@@ -18,16 +18,23 @@ const channelPatterns: ReadonlyArray<{ channels: Channels; regex: RegExp }> = [
 const channelCandidateExp =
   /(?:^|[^\d])(?:7[\W_][01]|[56](?:[\W][01]|ch)|2[\W]0|1(?:[\W]0|ch)|stereo|mono)/i;
 
-export function parseAudioChannels(title: string): { channels?: Channels; source?: string } {
+export function findAudioChannels(
+  title: string,
+): { channels: Channels; source: string; index: number } | undefined {
   if (!channelCandidateExp.test(title)) {
-    return {};
+    return undefined;
   }
 
   for (const { channels, regex } of channelPatterns) {
     const match = regex.exec(title);
     if (match) {
-      return { channels, source: match[0] };
+      return { channels, source: match[0], index: match.index };
     }
   }
-  return {};
+  return undefined;
+}
+
+export function parseAudioChannels(title: string): { channels?: Channels; source?: string } {
+  const found = findAudioChannels(title);
+  return found ? { channels: found.channels, source: found.source } : {};
 }

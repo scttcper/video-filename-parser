@@ -1,6 +1,6 @@
-export * from './audioChannels.js';
-export * from './audioCodec.js';
-export * from './videoCodec.js';
+export { Channels, parseAudioChannels } from './audioChannels.js';
+export { AudioCodec, parseAudioCodec } from './audioCodec.js';
+export { codecExp, parseVideoCodec, VideoCodec } from './videoCodec.js';
 export * from './edition.js';
 export * from './filenameParse.js';
 export * from './language.js';
