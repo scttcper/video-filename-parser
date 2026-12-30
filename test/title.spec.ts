@@ -326,6 +326,20 @@ for (const [title, result] of [...cases, ...radarrCases]) {
   });
 }
 
+// Only letters are initials, other single characters don't keep their dot
+const symbolCases: Array<[string, string]> = [
+  ['Mission.Impossible.-.Fallout.2018.1080p.BluRay.x264-GRP', 'Mission Impossible - Fallout'],
+  ['Star.Wars.Episode.IV.-.A.New.Hope.1977.1080p.BluRay', 'Star Wars Episode IV - A New Hope'],
+  ['Fast.&.Furious.2009.1080p.BluRay.x264-GRP', 'Fast & Furious'],
+  ['Romeo.+.Juliet.1996.1080p.BluRay.x264-GRP', 'Romeo + Juliet'],
+  ['Marvels.Agents.of.S.H.I.E.L.D.-.Pilot.2013.1080p', 'Marvels Agents of S.H.I.E.L.D. - Pilot'],
+];
+for (const [name, title] of symbolCases) {
+  it(`keeps the symbol in the title of "${name}"`, () => {
+    expect(parseTitleAndYear(name).title).toBe(title);
+  });
+}
+
 // Release names are untrusted input, long runs of brackets must not backtrack for seconds
 it('parses long bracket-heavy names quickly', () => {
   for (const title of [
