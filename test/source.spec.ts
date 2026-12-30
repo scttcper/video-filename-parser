@@ -54,6 +54,18 @@ for (const [title, result] of singleCases) {
   });
 }
 
+for (const codec of ['AV1', 'VP9', 'AAC', 'AAC2.0', 'AC3', 'DD2.0', 'DDP2.0', 'OPUS', 'FLAC.2.0']) {
+  it(`parse source WEB in front of ${codec}`, () => {
+    expect(parseSource(`Movie.Title.2020.WEB.${codec}.H264-GRP`)).toEqual([Source.WEBDL]);
+    expect(parseSource(`Show Title S01E02 WEB ${codec}`)).toEqual([Source.WEBDL]);
+  });
+}
+
+it('does not read Web as a source in front of other words', () => {
+  expect(parseSource('The.Dark.Web.2020.DVDRip.x264-GRP')).toEqual([Source.DVD]);
+  expect(parseSource('Show.S01E02.Web.of.Lies.HDTV.x264-GRP')).toEqual([Source.TV]);
+});
+
 const multipeSourceCases: Array<[string, Source[]]> = [
   ['The Office S01-S09 720p BluRay WEB-DL nHD x264-NhaNc3', [Source.BLURAY, Source.WEBDL]],
   ['127.Hours.DVDSCR.NTSC.DVDR-GALAXY', [Source.DVD, Source.SCREENER]],
