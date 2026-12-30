@@ -9,6 +9,7 @@ import type { Resolution } from './resolution.js';
 import { parseSeason, type Season } from './season/index.js';
 import type { Source } from './source.js';
 import { parseTitleAndYear } from './title/index.js';
+import { maskTitleWords } from './title/words.js';
 import { removeEmpty, replaceLineBreaks } from './utils.js';
 import { parseVideoCodec, type VideoCodec } from './videoCodec.js';
 
@@ -55,12 +56,14 @@ export function filenameParse(releaseName: string, isTv = false): ParsedFilename
 
   const edition = parseEdition(name, parsedTitle);
   const { codec: videoCodec } = parseVideoCodec(name);
-  const { codec: audioCodec } = parseAudioCodec(name);
-  const { channels: audioChannels } = parseAudioChannels(name);
+  // Cam, Opus and Complete are also title words
+  const maskedName = maskTitleWords(name, parsedTitle);
+  const { codec: audioCodec } = parseAudioCodec(maskedName);
+  const { channels: audioChannels } = parseAudioChannels(maskedName);
   const group = parseGroup(name, parsedTitle);
   const { languages, multi } = parseLanguageInfo(name, parsedTitle);
-  const quality = parseQuality(name, videoCodec);
-  const complete = isComplete(name);
+  const quality = parseQuality(maskedName, videoCodec);
+  const complete = isComplete(maskedName);
 
   const result: BaseParsed = {
     title,
