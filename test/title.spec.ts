@@ -339,6 +339,20 @@ it('parses long bracket-heavy names quickly', () => {
   }
 });
 
+for (const codec of ['H264', 'x264', 'HEVC', 'AV1', 'DDP5.1.H264', 'AAC2.0.H264']) {
+  it(`ends a title without a year at WEB in front of ${codec}`, () => {
+    expect(parseTitleAndYear(`Some.Movie.WEB.${codec}-GRP`)).toEqual({
+      title: 'Some Movie',
+      year: null,
+    });
+  });
+}
+
+it('keeps a Web that is a title word', () => {
+  expect(parseTitleAndYear('The.Dark.Web.H264-GRP').title).toBe('The Dark Web');
+  expect(parseTitleAndYear('The.WEB.Movie.1080p.H264-GRP').title).toBe('The WEB Movie');
+});
+
 it('ends a title without a year at Dolby Vision', () => {
   expect(parseTitleAndYear('Some.Movie.Dolby.Vision.AAC2.0-GRP')).toEqual({
     title: 'Some Movie',
