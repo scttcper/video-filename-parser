@@ -3,7 +3,13 @@ export * from './audioCodec.js';
 export * from './videoCodec.js';
 export * from './edition.js';
 export * from './filenameParse.js';
-export * from './language.js';
+export {
+  getLanguageAliasTokens,
+  isMulti,
+  Language,
+  parseLanguage,
+  parseLanguageInfo,
+} from './language.js';
 export * from './quality.js';
 export { parseResolution, parseResolutionFromTitle, Resolution } from './resolution.js';
 export * from './revisionUpgrade.js';
