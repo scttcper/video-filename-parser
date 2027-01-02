@@ -54,9 +54,10 @@ function applyCleanupPasses(title: string, passes: readonly CleanupPass[]): stri
 
 // WEBRip is not in commonSourceMarkerExp
 const webRipExp = /\bWEBRip\b/i;
-// WEB right in front of the video codec is the source: Episode.Title.WEB.H264. Upper case only, a
-// title can end in Web (The.Dark.Web.H264).
-const webBeforeCodecExp = /\bWEB(?=[-_. ](?:[xXhH][-_. ]?26[45]|HEVC|AVC)\b)/;
+// WEB right in front of a video or audio codec is the source: Episode.Title.WEB.H264. Upper case
+// only, a title can end in Web (The.Dark.Web.H264).
+const webBeforeCodecExp =
+  /\bWEB(?=[-_. ](?:[xXhH][-_. ]?26[45]|HEVC|AVC|AV1|VP9|AAC|E?AC-?3|DD(?:PA?|\+)?[-_. ]?\d|OPUS|FLAC))/;
 // So are cam and screener in front of a video or audio codec, in any case: Movie.Title.cam.XviD.
 // Anywhere else they are title words (Court Cam, The Screener).
 const camBeforeCodecExp =
