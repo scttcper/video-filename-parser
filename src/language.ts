@@ -211,10 +211,7 @@ export function parseLanguageInfo(
   }
 
   parsedTitle ??= parseTitleAndYear(title).title;
-  const titleSpans = [
-    findParsedTitleSpan(allTitleTokens, tokenize(parsedTitle)),
-    findEpisodeTitleSpan(allTitleTokens, title),
-  ].filter(span => span !== undefined);
+  const titleSpans = findTitleSpans(title, parsedTitle, allTitleTokens);
   const titleTokens = allTitleTokens.filter(
     (_, index) => !titleSpans.some(({ from, to }) => index >= from && index < to),
   );
@@ -265,6 +262,18 @@ function tokenize(title: string): Token[] {
     start: match.index,
     end: match.index + match[0].length,
   }));
+}
+
+/** The parts of a release title that are the series or movie title and the episode title */
+export function findTitleSpans(
+  title: string,
+  parsedTitle: string,
+  tokens: Token[] = tokenize(title),
+): TokenSpan[] {
+  return [
+    findParsedTitleSpan(tokens, tokenize(parsedTitle)),
+    findEpisodeTitleSpan(tokens, title),
+  ].filter(span => span !== undefined);
 }
 
 /**
