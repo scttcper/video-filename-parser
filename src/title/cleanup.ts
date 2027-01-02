@@ -243,6 +243,8 @@ function isDigit(character: string): boolean {
   return character >= '0' && character <= '9';
 }
 
+const singleLetterExp = /^\p{L}$/u;
+
 const repeatedSpaceExp = / {2,}/g;
 
 // Radarr's ParseMovieMatchCollection: single letters keep their dot (S.H.I.E.L.D.), except a
@@ -255,17 +257,18 @@ function formatDottedTitleSegments(title: string): string {
 
   for (const [segmentIndex, segment] of segments.entries()) {
     const nextSegment = segments[segmentIndex + 1] ?? '';
-    const isLetter = segment.length === 1 && !isDigit(segment);
+    const isLetter = singleLetterExp.test(segment);
     const isArticle = segment.toLowerCase() === 'a';
     const isWord = segment === 'I' || segment !== segment.toUpperCase();
-    const nextIsLetter = nextSegment.length === 1 && !isDigit(nextSegment);
+    const nextIsLetter = singleLetterExp.test(nextSegment);
+    const nextIsDigit = nextSegment.length === 1 && isDigit(nextSegment);
 
     if (
       isLetter &&
       !isArticle &&
       (!isWord || previousSegmentWasAcronym || nextIsLetter) &&
       (previousSegmentWasAcronym || segmentIndex < segments.length - 1) &&
-      (previousSegmentWasAcronym || nextSegment.length !== 1 || !isDigit(nextSegment))
+      (previousSegmentWasAcronym || !nextIsDigit)
     ) {
       formattedTitle += `${segment}.`;
       previousSegmentWasAcronym = true;
@@ -273,7 +276,7 @@ function formatDottedTitleSegments(title: string): string {
     }
 
     if (
-      (isArticle && (previousSegmentWasAcronym || nextSegment.length === 1)) ||
+      (isArticle && (previousSegmentWasAcronym || nextIsLetter || nextIsDigit)) ||
       segment.toLowerCase() === 'dr'
     ) {
       formattedTitle += `${segment}.`;
