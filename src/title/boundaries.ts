@@ -3,6 +3,7 @@ import { findAudioCodec } from '../audioCodec.js';
 import { getLanguageAliasTokens, Language } from '../language.js';
 import { findFirstResolutionIndex } from '../resolution.js';
 import { findVideoCodec } from '../videoCodec.js';
+import { webBeforeCodecExp } from '../webCodec.js';
 
 import { articleOnlyExp } from './cleanup.js';
 
@@ -38,10 +39,10 @@ const limitedTagExp = /[._ ]LIMITED(?=[-_. ]|$)/g;
 // codec list matches camBeforeCodecExp in cleanup.ts.
 const sourceTagExp =
   /[._ ](?:PDTV|[SH]D[._ ]?TV|HDTVRip|DSR|DSRip|TVRip|SATRip|DVBRip|DVB|DTVRip|DTV|DVTV|VHSRip|DVDRip|DVDR|DVD[59]|DVDSCR|(?:(?:DVD|WEB)[._ ]?)?SCREENER|SVCD|VCD|BDRip|BRRip|HDRip|CAM(?=[-._ ](?:XviD|DivX|[xh][._ ]?26[45]|HEVC|AVC|AAC|E?-?AC-?3|DDP?[._ ]?\d|DTS|MP3|FLAC)(?:[-_. ]|$)))(?=[-_. ]|$)/i;
-// Short source tags that are also words (My.Pal.Joey, a web cam), only upper case. WEB only in front
-// of a codec, like CAM above. The codec list matches webBeforeCodecExp in cleanup.ts.
-export const upperCaseSourceTagExp: RegExp =
-  /[._ ](?:PAL|NTSC|SECAM|TS|TC|CAM|R5|SCREENER|WEB(?=[-._ ](?:[xXhH][._ ]?26[45]|HEVC|AVC|AV1|VP9|AAC|E?AC-?3|DD(?:PA?|\+)?[._ ]?\d|OPUS|FLAC)))(?=[-_. ]|$)/;
+// Short source tags that are also words (My.Pal.Joey, a web cam), only upper case.
+export const upperCaseSourceTagExp: RegExp = new RegExp(
+  String.raw`[._ ](?:PAL|NTSC|SECAM|TS|TC|CAM|R5|SCREENER|${webBeforeCodecExp.source})(?=[-_. ]|$)`,
+);
 const tokenEndExp = /[-_. ]|$/;
 // Source tags that are never a title word, unlike Screener or Cam: A.PDTV.XviD is "A"
 const technicalSourceTagExp = new RegExp(

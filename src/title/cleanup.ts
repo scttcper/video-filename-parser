@@ -2,6 +2,7 @@ import { Language } from '../language.js';
 import { webdlExp } from '../source.js';
 import { createSuffixRemover } from '../utils.js';
 import { codecExp } from '../videoCodec.js';
+import { webBeforeCodecExp } from '../webCodec.js';
 import { cleanTorrentSuffixExp, websitePostfixExp, websitePrefixExp } from '../website.js';
 
 import { sceneReleaseTagExp } from './boundaries.js';
@@ -54,11 +55,7 @@ function applyCleanupPasses(title: string, passes: readonly CleanupPass[]): stri
 
 // WEBRip is not in commonSourceMarkerExp
 const webRipExp = /\bWEBRip\b/i;
-// WEB right in front of a video or audio codec is the source: Episode.Title.WEB.H264. Upper case
-// only, a title can end in Web (The.Dark.Web.H264).
-const webBeforeCodecExp =
-  /\bWEB(?=[-_. ](?:[xXhH][-_. ]?26[45]|HEVC|AVC|AV1|VP9|AAC|E?AC-?3|DD(?:PA?|\+)?[-_. ]?\d|OPUS|FLAC))/;
-// So are cam and screener in front of a video or audio codec, in any case: Movie.Title.cam.XviD.
+// Cam and screener in front of a video or audio codec, in any case: Movie.Title.cam.XviD.
 // Anywhere else they are title words (Court Cam, The Screener).
 const camBeforeCodecExp =
   /\b(?:CAM|(?:(?:DVD|WEB)[-_. ]?)?SCREENER)(?=[-_. ](?:[xh][-_. ]?26[45]|HEVC|AVC|XviD|DivX|AAC|E?-?AC-?3|DDP?[-_. ]?\d|DTS|MP3|FLAC)\b)/i;

@@ -554,3 +554,19 @@ for (const name of [
     expect(filenameParse(name, true)).not.toHaveProperty('remainder');
   });
 }
+
+for (const codec of ['Opus', 'vp9', 'AAC2ch', 'E-AC-3', 'DDPA5.1']) {
+  it(`recognizes WEB before ${codec} in both the title and source`, () => {
+    expect(filenameParse(`Some.Movie.WEB.${codec}-GRP`)).toMatchObject({
+      title: 'Some Movie',
+      sources: [Source.WEBDL],
+    });
+  });
+}
+
+it('keeps WEB before a word starting with a codec name', () => {
+  expect(filenameParse('Some.Movie.WEB.FLACk.1080p.BluRay.x264-GRP')).toMatchObject({
+    title: 'Some Movie WEB FLACk',
+    sources: [Source.BLURAY],
+  });
+});
