@@ -301,6 +301,9 @@ const radarrCases: Array<[string, { title: string; year: string | null }]> = [
   ['(1995) Movie Name (1080p)', { title: 'Movie Name', year: '1995' }],
   // A bracket that is the title itself isn't a request tag
   ['[REC] 2 (2009) 1080p BluRay', { title: '[REC] 2', year: '2009' }],
+  ['[REC] (2007) 1080p BluRay', { title: '[REC]', year: '2007' }],
+  ['[REC].2007.1080p.BluRay.x264-GRP', { title: '[REC]', year: '2007' }],
+  ['[REC] 2007', { title: '[REC]', year: '2007' }],
   ['[Team] Filmv2 [AB12CD34].mkv', { title: 'Film', year: null }],
   ['[Team] Film (BD) [ABCDEF12].mkv', { title: 'Film', year: null }],
   ['[Team] Film [BD] [ABCDEF12].mkv', { title: 'Film', year: null }],
@@ -326,6 +329,20 @@ for (const [title, result] of [...cases, ...radarrCases]) {
   });
 }
 
+// Only letters are initials, other single characters don't keep their dot
+const symbolCases: Array<[string, string]> = [
+  ['Mission.Impossible.-.Fallout.2018.1080p.BluRay.x264-GRP', 'Mission Impossible - Fallout'],
+  ['Star.Wars.Episode.IV.-.A.New.Hope.1977.1080p.BluRay', 'Star Wars Episode IV - A New Hope'],
+  ['Fast.&.Furious.2009.1080p.BluRay.x264-GRP', 'Fast & Furious'],
+  ['Romeo.+.Juliet.1996.1080p.BluRay.x264-GRP', 'Romeo + Juliet'],
+  ['Marvels.Agents.of.S.H.I.E.L.D.-.Pilot.2013.1080p', 'Marvels Agents of S.H.I.E.L.D. - Pilot'],
+];
+for (const [name, title] of symbolCases) {
+  it(`keeps the symbol in the title of "${name}"`, () => {
+    expect(parseTitleAndYear(name).title).toBe(title);
+  });
+}
+
 // Release names are untrusted input, long runs of brackets must not backtrack for seconds
 it('parses long bracket-heavy names quickly', () => {
   for (const title of [
@@ -339,9 +356,30 @@ it('parses long bracket-heavy names quickly', () => {
   }
 });
 
+for (const codec of ['H264', 'x264', 'HEVC', 'AV1', 'DDP5.1.H264', 'DDPA5.1.H264', 'AAC2.0.H264']) {
+  it(`ends a title without a year at WEB in front of ${codec}`, () => {
+    expect(parseTitleAndYear(`Some.Movie.WEB.${codec}-GRP`)).toEqual({
+      title: 'Some Movie',
+      year: null,
+    });
+  });
+}
+
+it('keeps a Web that is a title word', () => {
+  expect(parseTitleAndYear('The.Dark.Web.H264-GRP').title).toBe('The Dark Web');
+  expect(parseTitleAndYear('The.WEB.Movie.1080p.H264-GRP').title).toBe('The WEB Movie');
+});
+
 it('ends a title without a year at Dolby Vision', () => {
   expect(parseTitleAndYear('Some.Movie.Dolby.Vision.AAC2.0-GRP')).toEqual({
     title: 'Some Movie',
     year: null,
   });
+});
+
+it.each([
+  ['The.Monolith.1080p.BluRay.Mono.x264-GRP', 'The Monolith'],
+  ['THE.WEDDING.SINGER.1080p.BluRay.DD.5.1.x264-GRP', 'THE WEDDING SINGER'],
+])('does not end the title "%s" at a tag inside a word', (name, title) => {
+  expect(parseTitleAndYear(name)).toMatchObject({ title });
 });

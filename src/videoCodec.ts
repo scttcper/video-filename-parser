@@ -28,13 +28,26 @@ export const codecExp: RegExp = new RegExp(
   'i',
 );
 
-export function parseVideoCodec(title: string): { codec?: VideoCodec; source?: string } {
+export function findVideoCodec(
+  title: string,
+): { codec: VideoCodec; source: string; index: number } | undefined {
+  // An underscore is a word character, so \b would not see the edges of AV1 between underscores
+  const normalizedTitle = title.replaceAll('_', ' ');
   for (const { codec, regex } of codecPatterns) {
-    const match = regex.exec(title);
+    const match = regex.exec(normalizedTitle);
     if (match) {
-      return { codec, source: match[0] };
+      return {
+        codec,
+        source: title.slice(match.index, match.index + match[0].length),
+        index: match.index,
+      };
     }
   }
 
-  return {};
+  return undefined;
+}
+
+export function parseVideoCodec(title: string): { codec?: VideoCodec; source?: string } {
+  const found = findVideoCodec(title);
+  return found ? { codec: found.codec, source: found.source } : {};
 }

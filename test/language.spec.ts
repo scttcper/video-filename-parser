@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { isMulti, Language, parseLanguage } from '../src/index.js';
+import { isMulti, Language, parseLanguage, parseTitleAndYear } from '../src/index.js';
 
 const languageCases: Array<[string, Language[]]> = [
   ['Castle.2009.S01E14.English.HDTV.XviD-LOL', [Language.English]],
@@ -220,6 +220,58 @@ for (const [title, result] of languageCases) {
     expect(parseLanguage(title)).toEqual(result);
   });
 }
+
+const languageCodeCases: Array<[string, Language]> = [
+  ['HEB', Language.Hebrew],
+  ['FIN', Language.Finnish],
+  ['NOR', Language.Norwegian],
+  ['DUT', Language.Dutch],
+  ['NLD', Language.Dutch],
+  ['GRE', Language.Greek],
+  ['ELL', Language.Greek],
+  ['RUM', Language.Romanian],
+  ['RON', Language.Romanian],
+  ['BUL', Language.Bulgarian],
+  ['ARA', Language.Arabic],
+  ['HRV', Language.Croatian],
+  ['SRP', Language.Serbian],
+  ['SLV', Language.Slovenian],
+  ['SLK', Language.Slovak],
+  ['LIT', Language.Lithuanian],
+  ['EST', Language.Estonian],
+];
+
+for (const [code, language] of languageCodeCases) {
+  it(`parse language code ${code}`, () => {
+    expect(parseLanguage(`Movie.Title.2016.${code}.1080p.WEB-DL.H264-GRP`)).toEqual([language]);
+    expect(parseLanguage(`Show.S01E02.${code}.ENG.1080p.WEB.H264-GRP`)).toEqual(
+      expect.arrayContaining([language, Language.English]),
+    );
+    const { title } = parseTitleAndYear(`Movie.Title.${code}.1080p.WEB-DL.H264-GRP`);
+    expect(title).toBe('Movie Title');
+  });
+}
+
+it('does not read title words as language codes', () => {
+  for (const name of [
+    'The.Rum.Diary.2011.1080p.BluRay.x264-GRP',
+    'Captain.Ron.1992.1080p.BluRay.x264-GRP',
+    'Show.S01E02.Neither.Here.Nor.There.1080p.WEB.H264-GRP',
+    // Right in front of the release tags, where the language usually is
+    'Show.S01E02.Captain.Ron.1080p.WEB.H264-GRP',
+    'Show.S01E02.Bottle.of.Rum.720p.HDTV.x264-GRP',
+    'Show.S10E18.Fin.1080p.WEB.H264-GRP',
+    'show.s01e02.bottle.of.rum.720p.hdtv.x264-grp',
+  ]) {
+    expect(parseLanguage(name)).toEqual([Language.English]);
+  }
+});
+
+it('reads an upper case code after the episode title as the language', () => {
+  expect(parseLanguage('Show.S01E02.Episode.Title.FIN.1080p.WEB.H264-GRP')).toEqual([
+    Language.Finnish,
+  ]);
+});
 
 const multiCases: Array<[string]> = [
   ['Ouija.Origin.of.Evil.2016.MULTi.TRUEFRENCH.1080p.BluRay.x264-MELBA'],

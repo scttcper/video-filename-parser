@@ -65,10 +65,10 @@ export function parseResolutionFromTitle(title: string): {
 }
 
 /**
- * The leftmost resolution token. parseResolution picks a resolution by priority (an explicit 720p
+ * The position of the leftmost resolution token. parseResolution picks a resolution by priority (an explicit 720p
  * beats a bare 4K), but a title ends at whichever token comes first.
  */
-export function findFirstResolutionToken(title: string): string | undefined {
+export function findFirstResolutionIndex(title: string): number | undefined {
   let first: RegExpExecArray | undefined;
   for (const { regex } of resolutionPatterns) {
     const match = regex.exec(title);
@@ -77,5 +77,5 @@ export function findFirstResolutionToken(title: string): string | undefined {
     }
   }
 
-  return first?.[0];
+  return first?.index;
 }

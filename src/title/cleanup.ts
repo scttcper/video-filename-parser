@@ -2,6 +2,7 @@ import { Language } from '../language.js';
 import { webdlExp } from '../source.js';
 import { createSuffixRemover } from '../utils.js';
 import { codecExp } from '../videoCodec.js';
+import { webBeforeCodecExp } from '../webCodec.js';
 import { cleanTorrentSuffixExp, websitePostfixExp, websitePrefixExp } from '../website.js';
 
 import { sceneReleaseTagExp } from './boundaries.js';
@@ -54,10 +55,7 @@ function applyCleanupPasses(title: string, passes: readonly CleanupPass[]): stri
 
 // WEBRip is not in commonSourceMarkerExp
 const webRipExp = /\bWEBRip\b/i;
-// WEB right in front of the video codec is the source: Episode.Title.WEB.H264. Upper case only, a
-// title can end in Web (The.Dark.Web.H264).
-const webBeforeCodecExp = /\bWEB(?=[-_. ](?:[xXhH][-_. ]?26[45]|HEVC|AVC)\b)/;
-// So are cam and screener in front of a video or audio codec, in any case: Movie.Title.cam.XviD.
+// Cam and screener in front of a video or audio codec, in any case: Movie.Title.cam.XviD.
 // Anywhere else they are title words (Court Cam, The Screener).
 const camBeforeCodecExp =
   /\b(?:CAM|(?:(?:DVD|WEB)[-_. ]?)?SCREENER)(?=[-_. ](?:[xh][-_. ]?26[45]|HEVC|AVC|XviD|DivX|AAC|E?-?AC-?3|DDP?[-_. ]?\d|DTS|MP3|FLAC)\b)/i;
@@ -243,6 +241,8 @@ function isDigit(character: string): boolean {
   return character >= '0' && character <= '9';
 }
 
+const singleLetterExp = /^\p{L}$/u;
+
 const repeatedSpaceExp = / {2,}/g;
 
 // Radarr's ParseMovieMatchCollection: single letters keep their dot (S.H.I.E.L.D.), except a
@@ -255,17 +255,18 @@ function formatDottedTitleSegments(title: string): string {
 
   for (const [segmentIndex, segment] of segments.entries()) {
     const nextSegment = segments[segmentIndex + 1] ?? '';
-    const isLetter = segment.length === 1 && !isDigit(segment);
+    const isLetter = singleLetterExp.test(segment);
     const isArticle = segment.toLowerCase() === 'a';
     const isWord = segment === 'I' || segment !== segment.toUpperCase();
-    const nextIsLetter = nextSegment.length === 1 && !isDigit(nextSegment);
+    const nextIsLetter = singleLetterExp.test(nextSegment);
+    const nextIsDigit = nextSegment.length === 1 && isDigit(nextSegment);
 
     if (
       isLetter &&
       !isArticle &&
       (!isWord || previousSegmentWasAcronym || nextIsLetter) &&
       (previousSegmentWasAcronym || segmentIndex < segments.length - 1) &&
-      (previousSegmentWasAcronym || nextSegment.length !== 1 || !isDigit(nextSegment))
+      (previousSegmentWasAcronym || !nextIsDigit)
     ) {
       formattedTitle += `${segment}.`;
       previousSegmentWasAcronym = true;
@@ -273,7 +274,7 @@ function formatDottedTitleSegments(title: string): string {
     }
 
     if (
-      (isArticle && (previousSegmentWasAcronym || nextSegment.length === 1)) ||
+      (isArticle && (previousSegmentWasAcronym || nextIsLetter || nextIsDigit)) ||
       segment.toLowerCase() === 'dr'
     ) {
       formattedTitle += `${segment}.`;

@@ -472,6 +472,74 @@ for (const [name, title, seasons, episodeNumbers] of tvEpisodeCases) {
   });
 }
 
+const titleWordCases: Array<[string, any]> = [
+  [
+    'Cam.2018.1080p.NF.WEB-DL.DDP5.1.x264-GRP',
+    { title: 'Cam', sources: [Source.WEBDL], audioCodec: AudioCodec.EAC3 },
+  ],
+  ['Cam (2018) [1080p] [WEBRip] [5.1] [YTS.MX]', { title: 'Cam', sources: [Source.WEBRIP] }],
+  ['The.Screener.2015.1080p.WEB-DL.H264-GRP', { sources: [Source.WEBDL] }],
+  ['Mr Hollands Opus 1995 1080p BluRay DTS x264-GRP', { audioCodec: AudioCodec.DTS }],
+  ['Stereo.1969.1080p.BluRay.FLAC.1.0.x264-GRP', { audioChannels: Channels.MONO }],
+  // A lower case proper is still a tag, also right after the episode
+  ['show.s01e05.real.proper.720p.hdtv.x264-grp', { revision: { version: 2, real: 0 } }],
+];
+for (const [name, result] of titleWordCases) {
+  it(`does not read title words of "${name}" as release info`, () => {
+    expect(filenameParse(name)).toMatchObject(result);
+  });
+}
+
+it('does not read an Opus in the title as the audio codec', () => {
+  const parsed = filenameParse('Opus.2025.1080p.BluRay.x264-GRP');
+  expect(parsed.title).toBe('Opus');
+  expect(parsed).not.toHaveProperty('audioCodec');
+});
+
+it('does not read a Complete in the title as a complete disc', () => {
+  const movie = filenameParse('A.Complete.Unknown.2024.1080p.BluRay.DTS.x264-GRP');
+  expect(movie.title).toBe('A Complete Unknown');
+  expect(movie).not.toHaveProperty('complete');
+  expect(movie).not.toHaveProperty('modifier');
+
+  const show = filenameParse('The.Complete.Works.S01E01.1080p.WEB.H264-GRP', true);
+  expect(show.title).toBe('The Complete Works');
+  expect(show.complete).toBeUndefined();
+
+  const episode = filenameParse(
+    'Show.Name.S01E01.The.Complete.Guide.1080p.BluRay.DTS.x264-GRP',
+    true,
+  );
+  expect(episode).toMatchObject({ remainder: 'The Complete Guide' });
+  expect(episode.complete).toBeUndefined();
+  expect(episode.modifier).toBeUndefined();
+});
+
+for (const name of [
+  'Show.Name.S01.COMPLETE.1080p.WEB.H264-GRP',
+  'Show Name Season 1 Complete 720p WEB x264',
+  'Show.Name.The.Complete.Series.S01-S05.1080p.BluRay.x264-GRP',
+  'Show.Name.The.Complete.First.Season.DVDRip.XviD-GRP',
+  'Show.Name.The.Complete.Third.and.Final.Season.720p.WEB.x264-GRP',
+  'Show.Name.The.Complete.UK.TV.Series.DVDRip.XviD-GRP',
+  'Show Name - The Complete Miniseries (2001) DVDRip',
+  'Show.Name.Complete.Boxset.DVDRip.XviD-GRP',
+  'Movie.Name.Complete.Collection.1980-1990.1080p.BluRay.x264-GRP',
+  'The.Lord.of.the.Rings.Complete.Trilogy.1080p.BluRay.x264-GRP',
+  'Star.Wars.The.Complete.Saga.1977-2005.1080p.BluRay.x264-GRP',
+  'Movie.Name.2015.COMPLETE.BLURAY-GRP',
+]) {
+  it(`still reads "${name}" as complete`, () => {
+    expect(filenameParse(name, name.includes('Show')).complete).toBe(true);
+  });
+}
+
+it('still reads release tags next to the title', () => {
+  expect(filenameParse('Movie Name CAM 2015 XviD-GRP').sources).toEqual([Source.CAM]);
+  expect(filenameParse('Cam.2018.CAM.x264-GRP').sources).toEqual([Source.CAM]);
+  expect(filenameParse('Opus.2025.1080p.WEB-DL.Opus.5.1.AV1-GRP').audioCodec).toBe(AudioCodec.OPUS);
+});
+
 it('keeps the title and year of a tv name without a season or episode', () => {
   const parsed = filenameParse('Show Name (2020) 1080p WEB-DL DD5.1 H.264-GRP', true);
   expect(parsed).toMatchObject({ title: 'Show Name', year: '2020' });
@@ -486,3 +554,32 @@ for (const name of [
     expect(filenameParse(name, true)).not.toHaveProperty('remainder');
   });
 }
+
+for (const codec of ['Opus', 'vp9', 'AAC2ch', 'E-AC-3', 'DDPA5.1']) {
+  it(`recognizes WEB before ${codec} in both the title and source`, () => {
+    expect(filenameParse(`Some.Movie.WEB.${codec}-GRP`)).toMatchObject({
+      title: 'Some Movie',
+      sources: [Source.WEBDL],
+    });
+  });
+}
+
+it('keeps WEB before a word starting with a codec name', () => {
+  expect(filenameParse('Some.Movie.WEB.FLACk.1080p.BluRay.x264-GRP')).toMatchObject({
+    title: 'Some Movie WEB FLACk',
+    sources: [Source.BLURAY],
+  });
+});
+
+it('keeps audio words in episode titles separate from later audio tags', () => {
+  const episode = filenameParse('Show.S01E05.Mr.Hollands.Opus.1080p.WEB-DL.x264-GRP', true);
+  expect(episode).toMatchObject({ remainder: 'Mr Hollands Opus' });
+  expect(episode.audioCodec).toBeUndefined();
+  expect(filenameParse('Show.S01E05.In.Stereo.1080p.WEB-DL.Opus.1.0.x264-GRP', true)).toMatchObject(
+    {
+      remainder: 'In Stereo',
+      audioCodec: AudioCodec.OPUS,
+      audioChannels: Channels.MONO,
+    },
+  );
+});

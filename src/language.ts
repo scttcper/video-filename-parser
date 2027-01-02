@@ -1,3 +1,4 @@
+import { findFirstResolutionIndex } from './resolution.js';
 import { getFirstTitleBoundaryPosition } from './title/boundaries.js';
 import { parseTitleAndYear } from './title/index.js';
 export enum Language {
@@ -63,14 +64,14 @@ const languageAliasRules: Array<{ language: Language; aliases: string[] }> = [
   { language: Language.Korean, aliases: ['korean', 'kor'] },
   { language: Language.Vietnamese, aliases: ['vietnamese', 'vie'] },
   { language: Language.Swedish, aliases: ['se', 'swe', 'swedish'] },
-  { language: Language.Finnish, aliases: ['fi', 'finnish'] },
+  { language: Language.Finnish, aliases: ['fi', 'fin', 'finnish'] },
   { language: Language.Turkish, aliases: ['turkish', 'tur'] },
   { language: Language.Portuguese, aliases: ['portuguese'] },
-  { language: Language.Hebrew, aliases: ['hebrew', 'hebdub', 'hebdubbed'] },
+  { language: Language.Hebrew, aliases: ['heb', 'hebrew', 'hebdub', 'hebdubbed'] },
   { language: Language.Czech, aliases: ['cz', 'cze', 'ces', 'czech'] },
   { language: Language.Ukrainian, aliases: ['ukr', 'ukrainian'] },
   { language: Language.Catalan, aliases: ['catalan', 'catala', 'català', 'catalán'] },
-  { language: Language.Estonian, aliases: ['estonian'] },
+  { language: Language.Estonian, aliases: ['est', 'estonian'] },
   { language: Language.Icelandic, aliases: ['ice', 'icelandic'] },
   { language: Language.Chinese, aliases: ['chi', 'chinese'] },
   { language: Language.Thai, aliases: ['thai', 'tha'] },
@@ -80,7 +81,7 @@ const languageAliasRules: Array<{ language: Language; aliases: string[] }> = [
     aliases: ['german', 'swissgerman', 'ger', 'deu', 'deutsch', 'videomann'],
   },
   { language: Language.Flemish, aliases: ['flemish'] },
-  { language: Language.Greek, aliases: ['greek'] },
+  { language: Language.Greek, aliases: ['gre', 'ell', 'greek'] },
   {
     language: Language.French,
     aliases: [
@@ -100,30 +101,30 @@ const languageAliasRules: Array<{ language: Language; aliases: string[] }> = [
     ],
   },
   { language: Language.Russian, aliases: ['rus', 'ru', 'russian'] },
-  { language: Language.Norwegian, aliases: ['norwegian'] },
+  { language: Language.Norwegian, aliases: ['nor', 'norwegian'] },
   { language: Language.Hungarian, aliases: ['hun', 'hundub', 'hungarian'] },
   {
     language: Language.Polish,
     aliases: ['pl', 'pol', 'pldub', 'dubpl', 'pllek', 'lekpl', 'polish'],
   },
-  { language: Language.Dutch, aliases: ['nl', 'dutch'] },
+  { language: Language.Dutch, aliases: ['nl', 'nld', 'dut', 'dutch'] },
   { language: Language.Hindi, aliases: ['hin', 'hindi'] },
   { language: Language.Tamil, aliases: ['tam', 'tamil'] },
   { language: Language.Telugu, aliases: ['tel', 'telugu'] },
   { language: Language.Malayalam, aliases: ['malayalam'] },
   { language: Language.Kannada, aliases: ['kannada'] },
-  { language: Language.Arabic, aliases: ['arabic'] },
+  { language: Language.Arabic, aliases: ['ara', 'arabic'] },
   { language: Language.Latvian, aliases: ['latvian', 'lv', 'lat', 'lav'] },
-  { language: Language.Lithuanian, aliases: ['lithuanian'] },
-  { language: Language.Romanian, aliases: ['ro', 'romanian', 'rodubbed'] },
-  { language: Language.Slovak, aliases: ['sk', 'slovak'] },
+  { language: Language.Lithuanian, aliases: ['lit', 'lithuanian'] },
+  { language: Language.Romanian, aliases: ['ro', 'ron', 'rum', 'romanian', 'rodubbed'] },
+  { language: Language.Slovak, aliases: ['sk', 'slk', 'slovak'] },
   { language: Language.Brazilian, aliases: ['brazilian', 'dublado'] },
   { language: Language.Persian, aliases: ['persian'] },
   { language: Language.Bengali, aliases: ['bengali'] },
-  { language: Language.Bulgarian, aliases: ['bulgarian', 'bgaudio'] },
-  { language: Language.Serbian, aliases: ['serbian'] },
-  { language: Language.Slovenian, aliases: ['slovenian', 'slovene'] },
-  { language: Language.Croatian, aliases: ['croatian'] },
+  { language: Language.Bulgarian, aliases: ['bul', 'bulgarian', 'bgaudio'] },
+  { language: Language.Serbian, aliases: ['srp', 'serbian'] },
+  { language: Language.Slovenian, aliases: ['slv', 'slovenian', 'slovene'] },
+  { language: Language.Croatian, aliases: ['hrv', 'croatian'] },
   { language: Language.Indonesian, aliases: ['indonesian'] },
   { language: Language.Filipino, aliases: ['filipino', 'tagalog'] },
   { language: Language.Nordic, aliases: ['nordic', 'nordicsubs'] },
@@ -154,6 +155,9 @@ const languageMarkerRules: Array<{ language: Language; exp: RegExp }> = [
 
 const tokenExp = /[\p{L}\p{N}]+/gu;
 const multiTokens = new Set(['multi', 'dual', 'dl']);
+// Codes that are also words or names. At the end of an episode title they are only the language in
+// upper case: Captain.Ron and Bottle.of.Rum are titles, Episode.Title.FIN is Finnish.
+const wordLanguageCodes = new Set(['ara', 'est', 'fin', 'lit', 'nor', 'ron', 'rum']);
 const languageAliasTokens = new Set(languageAliasRules.flatMap(({ aliases }) => aliases));
 
 /** Lower case language names and codes the parser recognizes, like `kor` or `hun` */
@@ -166,6 +170,7 @@ const languageOrMultiExp = new RegExp(
 );
 // Season/episode tokens end a series title, anything after them is the episode title or release info
 const seasonEpisodeTokenExp = /^(?:s\d{1,4}(?:e\d{1,4})*|\d{1,2}x\d{1,3}|e\d{1,4})$/;
+const episodeTagWordExp = /^(?:Opus|Stereo|Mono|Screener)$/;
 const germanMultiLanguageExp = /\bML\b/i;
 // Tags the title parser doesn't end a title at, some are words too (Web, Dubbed). Ending an
 // episode title early only means a language word after it counts, as it would without a title.
@@ -211,10 +216,7 @@ export function parseLanguageInfo(
   }
 
   parsedTitle ??= parseTitleAndYear(title).title;
-  const titleSpans = [
-    findParsedTitleSpan(allTitleTokens, tokenize(parsedTitle)),
-    findEpisodeTitleSpan(allTitleTokens, title),
-  ].filter(span => span !== undefined);
+  const titleSpans = findTitleSpans(title, parsedTitle, allTitleTokens);
   const titleTokens = allTitleTokens.filter(
     (_, index) => !titleSpans.some(({ from, to }) => index >= from && index < to),
   );
@@ -267,6 +269,18 @@ function tokenize(title: string): Token[] {
   }));
 }
 
+/** The parts of a release title that are the series or movie title and the episode title */
+export function findTitleSpans(
+  title: string,
+  parsedTitle: string,
+  tokens: Token[] = tokenize(title),
+): TokenSpan[] {
+  return [
+    findParsedTitleSpan(tokens, tokenize(parsedTitle)),
+    findEpisodeTitleSpan(tokens, title),
+  ].filter(span => span !== undefined);
+}
+
 /**
  * Finds the parsed title inside the release title tokens. A series title stops at the first
  * season/episode token, the episode title after it is found by findEpisodeTitleSpan.
@@ -312,6 +326,20 @@ function findEpisodeTitleSpan(tokens: Token[], title: string): TokenSpan | undef
     looseTag === -1 ? title.length : episodeEnd + looseTag,
   );
   let to = tokens.findLastIndex(({ end }) => end <= firstTag) + 1;
+  // In Mr.Hollands.Opus.1080p the title ends at the resolution. A real
+  // audio tag after the resolution stays outside the episode title.
+  const tag = tokens[to];
+  const next = tokens[to + 1];
+  if (
+    to >= from &&
+    tag &&
+    episodeTagWordExp.test(title.slice(tag.start, tag.end)) &&
+    next &&
+    /^[-_. ]+$/.test(title.slice(tag.end, next.start)) &&
+    next.start === findFirstResolutionIndex(title)
+  ) {
+    to++;
+  }
   while (to > from && isLanguageTag(tokens[to - 1]!, title)) {
     to--;
   }
@@ -320,6 +348,10 @@ function findEpisodeTitleSpan(tokens: Token[], title: string): TokenSpan | undef
 }
 
 function isLanguageTag({ text, start, end }: Token, title: string): boolean {
+  if (wordLanguageCodes.has(text)) {
+    return title.slice(start, end) === text.toUpperCase();
+  }
+
   if (languageAliasTokens.has(text) || multiTokens.has(text)) {
     return true;
   }

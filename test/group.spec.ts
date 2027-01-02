@@ -105,10 +105,15 @@ const upstreamCases: Array<[string, string | null]> = [
   ['[REQ] Movie.Title.2019.1080p.BluRay.x264-GROUP', 'GROUP'],
   // A bracket that is the whole title isn't a subgroup
   ['[REC] 2 (2009) 1080p WEB-DL-GRP', 'GRP'],
+  ['[REC] (2007) [1080p]', null],
   ['[Group] Movie Title (2020) [1080p].mkv', 'Group'],
   // A trailing quality token with one hyphen is not a group
   ['Movie.Title.2016.1080p.WEB-DL', null],
   ['Movie Title 2016 1080p WEB-Rip', null],
+  // The bit depth is not a group
+  ['Movie.Title.2016.1080p.BluRay.x265-10bit-GRP', 'GRP'],
+  ['Movie.Title.2016.1080p.BluRay.x265-10bit', null],
+  ['Movie.Title.2016.1080p.BluRay.x265.10bit-GRP', 'GRP'],
   ['Movie.Title.2008.US.Directors.Cut.UHD.BD66.Blu-ray', null],
   // Hyphenated group names aren't split by the single hyphen fast path
   ['Series.Title.S01E01.1080p.WEB.H264.Fight-BB', 'Fight-BB'],

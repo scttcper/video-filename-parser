@@ -115,6 +115,6 @@ export const movieTitleYearPatterns: TitleYearPattern[] = [
   {
     name: 'bracketed-title-loose-year',
     regex:
-      /^(?<title>[^\r\n](?:[^\r\n]*?[a-z\d)[!])??)?(?:[^a-z\d)[!]*(?<year>(?:1[89]|20)\d{2}(?!p|i|\d|\]|\W\d)))+(\W+|_|$)(?!\\)/i,
+      /^(?<title>[^\r\n](?:[^\r\n]*?[a-z\d)\]!])??)?(?:[^a-z\d)\]!]*(?<year>(?:1[89]|20)\d{2}(?!p|i|\d|\]|\W\d)))+(\W+|_|$)(?!\\)/i,
   },
 ];
