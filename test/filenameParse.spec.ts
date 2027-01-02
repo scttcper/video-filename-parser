@@ -520,7 +520,13 @@ for (const name of [
   'Show Name Season 1 Complete 720p WEB x264',
   'Show.Name.The.Complete.Series.S01-S05.1080p.BluRay.x264-GRP',
   'Show.Name.The.Complete.First.Season.DVDRip.XviD-GRP',
+  'Show.Name.The.Complete.Third.and.Final.Season.720p.WEB.x264-GRP',
+  'Show.Name.The.Complete.UK.TV.Series.DVDRip.XviD-GRP',
+  'Show Name - The Complete Miniseries (2001) DVDRip',
+  'Show.Name.Complete.Boxset.DVDRip.XviD-GRP',
   'Movie.Name.Complete.Collection.1980-1990.1080p.BluRay.x264-GRP',
+  'The.Lord.of.the.Rings.Complete.Trilogy.1080p.BluRay.x264-GRP',
+  'Star.Wars.The.Complete.Saga.1977-2005.1080p.BluRay.x264-GRP',
   'Movie.Name.2015.COMPLETE.BLURAY-GRP',
 ]) {
   it(`still reads "${name}" as complete`, () => {

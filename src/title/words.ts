@@ -1,9 +1,10 @@
 import { findTitleSpans } from '../language.js';
 
 // Title words that are also release tags: Cam, Mr.Hollands.Opus, A.Complete.Unknown. Complete is only
-// a title word in front of another one, and never in Complete.Series or The.Complete.First.Season.
+// a title word in front of another one, and never when a few words later it turns out to be a pack:
+// Complete.Series, Complete.Trilogy, The.Complete.Third.and.Final.Season.
 const tagWordExp =
-  /(?<![\p{L}\p{N}])(?:CAM|SCREENER|TELECINE|PAL|OPUS|STEREO|MONO|COMPLETE(?=[-_. ]+[\p{L}\p{N}])(?![-_. ]+(?:[\p{L}\p{N}]+[-_. ]+)?(?:SERIES|SEASONS?|COLLECTION|BOX|SET|PACK)(?![\p{L}\p{N}])))(?![\p{L}\p{N}])/giu;
+  /(?<![\p{L}\p{N}])(?:CAM|SCREENER|TELECINE|PAL|OPUS|STEREO|MONO|COMPLETE(?=[-_. ]+[\p{L}\p{N}])(?![-_. ]+(?:[\p{L}\p{N}]+[-_. ]+){0,3}(?:(?:MINI)?SERIES|SEASONS?|EPISODES|COLLECTION|TRILOGY|QUADRILOGY|ANTHOLOGY|SAGA|BOX(?:SET)?|SET|PACK)(?![\p{L}\p{N}])))(?![\p{L}\p{N}])/giu;
 const lowerCaseLetterExp = /\p{Ll}/u;
 
 /**
