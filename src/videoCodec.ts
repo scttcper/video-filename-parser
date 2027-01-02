@@ -29,10 +29,12 @@ export const codecExp: RegExp = new RegExp(
 );
 
 export function parseVideoCodec(title: string): { codec?: VideoCodec; source?: string } {
+  // An underscore is a word character, so \b would not see the edges of AV1 between underscores
+  const normalizedTitle = title.replaceAll('_', ' ');
   for (const { codec, regex } of codecPatterns) {
-    const match = regex.exec(title);
+    const match = regex.exec(normalizedTitle);
     if (match) {
-      return { codec, source: match[0] };
+      return { codec, source: title.slice(match.index, match.index + match[0].length) };
     }
   }
 

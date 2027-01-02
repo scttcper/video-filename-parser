@@ -19,12 +19,12 @@ const channelCandidateExp =
   /(?:^|[^\d])(?:7[\W_][01]|[56](?:[\W][01]|ch)|2[\W]0|1(?:[\W]0|ch)|stereo|mono)/i;
 
 export function parseAudioChannels(title: string): { channels?: Channels; source?: string } {
-  if (!channelCandidateExp.test(title)) {
+  // An underscore is a word character, so \b would not see the edges of channels between underscores
+  const normalizedTitle = title.replaceAll('_', ' ');
+  if (!channelCandidateExp.test(normalizedTitle)) {
     return {};
   }
 
-  // An underscore is a word character, so \b would not see the edges of channels between underscores
-  const normalizedTitle = title.replaceAll('_', ' ');
   for (const { channels, regex } of channelPatterns) {
     const match = regex.exec(normalizedTitle);
     if (match) {
