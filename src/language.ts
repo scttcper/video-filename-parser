@@ -154,6 +154,9 @@ const languageMarkerRules: Array<{ language: Language; exp: RegExp }> = [
 
 const tokenExp = /[\p{L}\p{N}]+/gu;
 const multiTokens = new Set(['multi', 'dual', 'dl']);
+// Codes that are also words or names. At the end of an episode title they are only the language in
+// upper case: Captain.Ron and Bottle.of.Rum are titles, Episode.Title.FIN is Finnish.
+const wordLanguageCodes = new Set(['ara', 'est', 'fin', 'lit', 'nor', 'ron', 'rum']);
 const languageAliasTokens = new Set(languageAliasRules.flatMap(({ aliases }) => aliases));
 
 /** Lower case language names and codes the parser recognizes, like `kor` or `hun` */
@@ -320,6 +323,10 @@ function findEpisodeTitleSpan(tokens: Token[], title: string): TokenSpan | undef
 }
 
 function isLanguageTag({ text, start, end }: Token, title: string): boolean {
+  if (wordLanguageCodes.has(text)) {
+    return title.slice(start, end) === text.toUpperCase();
+  }
+
   if (languageAliasTokens.has(text) || multiTokens.has(text)) {
     return true;
   }

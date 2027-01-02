@@ -257,9 +257,20 @@ it('does not read title words as language codes', () => {
     'The.Rum.Diary.2011.1080p.BluRay.x264-GRP',
     'Captain.Ron.1992.1080p.BluRay.x264-GRP',
     'Show.S01E02.Neither.Here.Nor.There.1080p.WEB.H264-GRP',
+    // Right in front of the release tags, where the language usually is
+    'Show.S01E02.Captain.Ron.1080p.WEB.H264-GRP',
+    'Show.S01E02.Bottle.of.Rum.720p.HDTV.x264-GRP',
+    'Show.S10E18.Fin.1080p.WEB.H264-GRP',
+    'show.s01e02.bottle.of.rum.720p.hdtv.x264-grp',
   ]) {
     expect(parseLanguage(name)).toEqual([Language.English]);
   }
+});
+
+it('reads an upper case code after the episode title as the language', () => {
+  expect(parseLanguage('Show.S01E02.Episode.Title.FIN.1080p.WEB.H264-GRP')).toEqual([
+    Language.Finnish,
+  ]);
 });
 
 const multiCases: Array<[string]> = [
