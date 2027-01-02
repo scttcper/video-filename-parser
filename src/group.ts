@@ -8,7 +8,7 @@ const stripCleanupSuffixes = createSuffixRemover(
   /(?:-(?:RP|1|NZBGeek|Obfuscated|Obfuscation|Scrambled|sample|Pre|postbot|xpost|Rakuv[a-z0-9]*|WhiteRev|BUYMORE|AsRequested|AlternativeToRequested|GEROV|Z0iDS3N|Chamele0n|4P|4Planet|AlteZachen|RePACKPOST))+/i,
 );
 // A `-TOKEN` that is release metadata rather than a group, from upstream's ReleaseGroupRegex
-const releaseMetadataPattern = String.raw`(?<!(?:HDTV|SDTV|WEB-(?:DL|Rip)|Blu-Ray|480p|576p|720p|1080p|2160p|DTS-(?:(?:HD(?:MA|HRA?)?|X|MA)\d?|ES)|VC-1|MPEG-2|E-AC|AC-3|(?:Half|\bH)-(?:SBS|OU)|Dual-Audio|-ES|-EN|-CAT|-ENG|-JAP|-GER|-FRA|-FRE|-ITA|-HDRip|\d{1,2}-bit|[ ._]\d{4}-\d{2}|-\d{2}|tmdb(?:id)?-\d+|tt\d{7,8}|[a-zA-Z]{3}-ENG))`;
+const releaseMetadataPattern = String.raw`(?<!(?:HDTV|SDTV|WEB-(?:DL|Rip)|Blu-Ray|480p|576p|720p|1080p|2160p|DTS-(?:(?:HD(?:MA|HRA?)?|X|MA)\d?|ES)|VC-1|MPEG-2|E-AC|AC-3|(?:Half|\bH)-(?:SBS|OU)|Dual-Audio|-ES|-EN|-CAT|-ENG|-JAP|-GER|-FRA|-FRE|-ITA|-HDRip|\d{1,2}-?bit|[ ._]\d{4}-\d{2}|-\d{2}|tmdb(?:id)?-\d+|tt\d{7,8}|[a-zA-Z]{3}-ENG))`;
 // The end is checked before the metadata, so a long token isn't compared at every length
 const releaseGroupPattern = (end: string): string =>
   String.raw`-(?<releasegroup>[A-Za-zÀ-ÖØ-öø-ÿ0-9]+)(?=${end})${releaseMetadataPattern}`;
@@ -66,7 +66,7 @@ const hyphenatedReleaseGroupSuffixExp =
 // Scene names end in `<codec>-GROUP`, so that token is the group even when it looks like an
 // episode number (-13), a source (-SDTV) or the title has hyphenated words (Warm-Up.1080p...).
 const codecReleaseGroupSuffixExp =
-  /[-_. ](?:[xh]\.?26[456]|HEVC|AVC|XviD|DivX|AV1|VP9)-(?<releasegroup>[A-Za-z0-9]+)$/i;
+  /[-_. ](?:[xh]\.?26[456]|HEVC|AVC|XviD|DivX|AV1|VP9)-(?!\d{1,2}bit$)(?<releasegroup>[A-Za-z0-9]+)$/i;
 
 export function parseGroup(title: string, parsedTitle?: string): string | null {
   const codecGroup = matchCodecReleaseGroup(title);
