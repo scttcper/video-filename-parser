@@ -54,7 +54,19 @@ for (const [title, result] of singleCases) {
   });
 }
 
-for (const codec of ['AV1', 'VP9', 'AAC', 'AAC2.0', 'AC3', 'DD2.0', 'DDP2.0', 'OPUS', 'FLAC.2.0']) {
+for (const codec of [
+  'AV1',
+  'VP9',
+  'AAC',
+  'AAC2.0',
+  'AC3',
+  'DD2.0',
+  'DD+5.1',
+  'DDP2.0',
+  'DDPA5.1',
+  'OPUS',
+  'FLAC.2.0',
+]) {
   it(`parse source WEB in front of ${codec}`, () => {
     expect(parseSource(`Movie.Title.2020.WEB.${codec}.H264-GRP`)).toEqual([Source.WEBDL]);
     expect(parseSource(`Show Title S01E02 WEB ${codec}`)).toEqual([Source.WEBDL]);
