@@ -339,7 +339,7 @@ it('parses long bracket-heavy names quickly', () => {
   }
 });
 
-for (const codec of ['H264', 'x264', 'HEVC', 'AV1', 'DDP5.1.H264', 'AAC2.0.H264']) {
+for (const codec of ['H264', 'x264', 'HEVC', 'AV1', 'DDP5.1.H264', 'DDPA5.1.H264', 'AAC2.0.H264']) {
   it(`ends a title without a year at WEB in front of ${codec}`, () => {
     expect(parseTitleAndYear(`Some.Movie.WEB.${codec}-GRP`)).toEqual({
       title: 'Some Movie',

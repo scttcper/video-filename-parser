@@ -519,6 +519,8 @@ const remainderCases: Array<[string, string, number[], number[], string]> = [
   // WEB right before the codec is the source
   ['Show.S01E05.The.Dark.Web.WEB.H264-GRP', 'Show', [1], [5], 'The Dark Web'],
   ['Show.S01E05.The.Dark.Web.H264-GRP', 'Show', [1], [5], 'The Dark Web'],
+  ['Show.S01E05.Episode.Title.WEB.AV1-GRP', 'Show', [1], [5], 'Episode Title'],
+  ['Show.S01E05.Episode.Title.WEB.AAC2.0.H264-GRP', 'Show', [1], [5], 'Episode Title'],
   ['Show.S01E05.Episode.Title.WEBRip.x264-GRP', 'Show', [1], [5], 'Episode Title'],
   [
     'Klassen.S07E370.Et.Vildt.Venskab.DANISH.720p.WEB.h264-LSDK',
