@@ -32,6 +32,13 @@ const audioChannelCases: Array<[string, ReturnType<typeof parseAudioChannels>]> 
   ['Movie.Title.Audio.mono', { channels: Channels.MONO, source: 'mono' }],
   ['Movie.Title.DTS.7.1ch', { channels: Channels.SEVEN, source: '7.1ch' }],
   ['Movie.Title.Audio.monolith', {}],
+  ['Movie_Title_DDP5.1_H.264-GRP', { channels: Channels.SIX, source: '5.1' }],
+  ['Movie_Title_DTS_7.1_x264-GRP', { channels: Channels.SEVEN, source: '7.1' }],
+  ['Movie_Title_DD5_1_x264-GRP', { channels: Channels.SIX, source: '5_1' }],
+  ['Movie_Title_AAC_2_0_x264-GRP', { channels: Channels.STEREO, source: '2_0' }],
+  ['Movie_Title_S02E05_1080p_x264-GRP', {}],
+  ['Movie_Title_AAC_stereo_x264-GRP', { channels: Channels.STEREO, source: 'stereo' }],
+  ['Movie_Title_Audio_monolith', {}],
   ['Movie.Title.Audio.stereoscopic', {}],
 ];
 

@@ -68,10 +68,16 @@ const audioCodecPatterns: readonly AudioCodecPattern[] = [
 export function findAudioCodec(
   title: string,
 ): { codec: AudioCodec; source: string; index: number } | undefined {
+  // An underscore is a word character, so \b would not see the edges of a codec between underscores
+  const normalizedTitle = title.replaceAll('_', ' ');
   for (const { codec, regex } of audioCodecPatterns) {
-    const result = regex.exec(title);
+    const result = regex.exec(normalizedTitle);
     if (result) {
-      return { codec, source: result[0], index: result.index };
+      return {
+        codec,
+        source: title.slice(result.index, result.index + result[0].length),
+        index: result.index,
+      };
     }
   }
 

@@ -3,6 +3,8 @@ import { expect, it } from 'vitest';
 import { parseVideoCodec, VideoCodec } from '../src/index.js';
 
 const cases: Array<[string, ReturnType<typeof parseVideoCodec>['codec']]> = [
+  ['Movie_2020_1080p_WEB-DL_AV1_Opus-GRP', VideoCodec.AV1],
+  ['Movie_2020_1080p_BluRay_AVC_DTS-GRP', VideoCodec.H264],
   ['Terminator 3 Rise of The Machines 2003 HDDVD XvidHD 720p-NPW', VideoCodec.XVID],
   ['Cloverfield 2008 BRRip XvidHD 720p-NPW', VideoCodec.XVID],
   ['The Interview 2014 1080p WEB-DL x264 AAC MerryXmas', VideoCodec.X264],
