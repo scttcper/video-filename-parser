@@ -570,3 +570,16 @@ it('keeps WEB before a word starting with a codec name', () => {
     sources: [Source.BLURAY],
   });
 });
+
+it('keeps audio words in episode titles separate from later audio tags', () => {
+  const episode = filenameParse('Show.S01E05.Mr.Hollands.Opus.1080p.WEB-DL.x264-GRP', true);
+  expect(episode).toMatchObject({ remainder: 'Mr Hollands Opus' });
+  expect(episode.audioCodec).toBeUndefined();
+  expect(filenameParse('Show.S01E05.In.Stereo.1080p.WEB-DL.Opus.1.0.x264-GRP', true)).toMatchObject(
+    {
+      remainder: 'In Stereo',
+      audioCodec: AudioCodec.OPUS,
+      audioChannels: Channels.MONO,
+    },
+  );
+});

@@ -1,3 +1,4 @@
+import { findFirstResolutionIndex } from './resolution.js';
 import { getFirstTitleBoundaryPosition } from './title/boundaries.js';
 import { parseTitleAndYear } from './title/index.js';
 export enum Language {
@@ -169,6 +170,7 @@ const languageOrMultiExp = new RegExp(
 );
 // Season/episode tokens end a series title, anything after them is the episode title or release info
 const seasonEpisodeTokenExp = /^(?:s\d{1,4}(?:e\d{1,4})*|\d{1,2}x\d{1,3}|e\d{1,4})$/;
+const episodeTagWordExp = /^(?:Opus|Stereo|Mono|Screener)$/;
 const germanMultiLanguageExp = /\bML\b/i;
 // Tags the title parser doesn't end a title at, some are words too (Web, Dubbed). Ending an
 // episode title early only means a language word after it counts, as it would without a title.
@@ -324,6 +326,20 @@ function findEpisodeTitleSpan(tokens: Token[], title: string): TokenSpan | undef
     looseTag === -1 ? title.length : episodeEnd + looseTag,
   );
   let to = tokens.findLastIndex(({ end }) => end <= firstTag) + 1;
+  // In Mr.Hollands.Opus.1080p the title ends at the resolution. A real
+  // audio tag after the resolution stays outside the episode title.
+  const tag = tokens[to];
+  const next = tokens[to + 1];
+  if (
+    to >= from &&
+    tag &&
+    episodeTagWordExp.test(title.slice(tag.start, tag.end)) &&
+    next &&
+    /^[-_. ]+$/.test(title.slice(tag.end, next.start)) &&
+    next.start === findFirstResolutionIndex(title)
+  ) {
+    to++;
+  }
   while (to > from && isLanguageTag(tokens[to - 1]!, title)) {
     to--;
   }
