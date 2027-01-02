@@ -28,6 +28,8 @@ const audioChannelCases: Array<[string, ReturnType<typeof parseAudioChannels>]> 
   ['Movie.Title.AAC.6ch', { channels: Channels.SIX, source: '6ch' }],
   ['Movie.Title.2015.1080p.BluRay.8CH.x265', { channels: Channels.SEVEN, source: '8CH' }],
   ['Movie.Title.2015.1080p.WEB-DL.2CH.x265', { channels: Channels.STEREO, source: '2CH' }],
+  ['Movie.Title.2015.1080p.BluRay.AAC1ch.x265', { channels: Channels.MONO, source: '1ch' }],
+  ['Movie.Title.2015.1080p.WEB-DL.AAC2ch.x265', { channels: Channels.STEREO, source: '2ch' }],
   ['Movie.Title.2015.128ch.x265', {}],
   ['Movie.Title.AAC.2.0.stereo', { channels: Channels.STEREO, source: '2.0' }],
   ['Movie.Title.Audio.stereo', { channels: Channels.STEREO, source: 'stereo' }],

@@ -11,8 +11,8 @@ const channelPatterns: ReadonlyArray<{ channels: Channels; regex: RegExp }> = [
     channels: Channels.SIX,
     regex: /(?<!\d)((6[\W]0(?:ch)?)(?=[^\d]|$)|(5[\W][01](?:ch)?)(?=[^\d]|$)|5ch|6ch)\b/i,
   },
-  { channels: Channels.STEREO, regex: /(?<!\d)(2[\W]0(?:ch)?)(?=[^\d]|$)|\b(?:stereo|2ch)\b/i },
-  { channels: Channels.MONO, regex: /(?<!\d)(1[\W]0(?:ch)?)(?=[^\d]|$)|\b(?:mono|1ch)\b/i },
+  { channels: Channels.STEREO, regex: /(?<!\d)(?:2[\W]0(?:ch)?(?=[^\d]|$)|2ch\b)|\bstereo\b/i },
+  { channels: Channels.MONO, regex: /(?<!\d)(?:1[\W]0(?:ch)?(?=[^\d]|$)|1ch\b)|\bmono\b/i },
 ];
 
 const channelCandidateExp =
